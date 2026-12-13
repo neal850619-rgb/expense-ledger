@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <title>記帳本</title>
-<meta name="description" content="記錄每天花費、自訂預算與各費別額度的生活風記帳本，資料保存在你的手機裡。" />
+<meta name="description" content="記錄每天花費、逐月預算分配的生活風記帳本，資料保存在你的手機裡。" />
 <!-- iPhone「加入主畫面」：獨立圖示、全螢幕開啟 -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -32,7 +32,7 @@
   html{scroll-behavior:smooth}
   body{margin:0; background:var(--bg); color:var(--ink);
     font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
-    padding-bottom:calc(96px + var(--safe-b));}
+    padding-bottom:calc(112px + var(--safe-b));}
   button,input,select,textarea{font:inherit; color:inherit}
   button{cursor:pointer; border:0; background:none; min-height:44px}
   input,select,textarea{min-height:44px}
@@ -217,6 +217,43 @@
     background:var(--ink); color:var(--bg); font-weight:780; font-size:14.5px; padding:13px 20px; border-radius:99px;
     opacity:0; pointer-events:none; transition:.25s; max-width:90vw; text-align:center; box-shadow:var(--shadow)}
   .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  /* bottom toolbar + views */
+  .view[hidden]{display:none !important}
+  .toolbar{position:fixed; left:50%; transform:translateX(-50%); bottom:0; z-index:50;
+    width:min(760px,100%); display:grid; grid-template-columns:repeat(5,1fr); align-items:end;
+    background:color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter:blur(14px);
+    border-top:1px solid var(--line); padding:8px 10px calc(8px + var(--safe-b));
+    box-shadow:0 -10px 30px rgba(20,52,46,.10)}
+  .tab{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:56px; border-radius:16px; color:var(--muted); font-size:12.5px; font-weight:800}
+  .tab svg{width:23px;height:23px}
+  .tab.on{color:#00897b; background:rgba(0,191,166,.13)}
+  @media (prefers-color-scheme: dark){ .tab.on{color:#4fe3c1} }
+  .tab.add{color:var(--accent)}
+  .tab.add .plus{width:52px;height:52px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;
+    background:var(--accent);color:#fff;font-size:30px;font-weight:500;line-height:1;
+    box-shadow:0 12px 28px rgba(255,77,46,.40);border:4px solid var(--bg)}
+  .alloc-actions{display:flex; gap:9px; flex-wrap:wrap; margin:-2px 0 13px}
+  .copy-btn{background:rgba(0,191,166,.14); color:#00796b; border:1.5px solid rgba(0,191,166,.45);
+    font-weight:850; font-size:14px; border-radius:99px; padding:0 16px; min-height:40px}
+  @media (prefers-color-scheme: dark){ .copy-btn{color:#4fe3c1} }
+  .cat{cursor:pointer}
+  .cat .chev{color:var(--muted); font-size:22px; font-weight:800; margin-left:2px}
+  .back-btn{display:inline-flex;align-items:center;gap:4px;font-weight:850;color:#00897b;
+    min-height:44px;padding:0 8px 0 0;font-size:15px}
+  @media (prefers-color-scheme: dark){ .back-btn{color:#4fe3c1} }
+  .detail-hero{padding:20px; margin-bottom:6px}
+  .detail-top{display:flex;align-items:center;gap:13px}
+  .detail-top h2{font-size:24px;margin:0}
+  .detail-top .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .detail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0 12px}
+  .detail-stats>div{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:11px 12px}
+  .detail-stats .t{font-size:12px;color:var(--muted);font-weight:800}
+  .detail-stats .v{font-size:clamp(14px,4.3vw,17px);font-weight:900;margin-top:3px;white-space:nowrap}
+  .detail-edit{color:var(--accent);font-weight:850;min-height:40px;padding:0 2px}
+  .empty.dashed{border:1.5px dashed var(--line);background:transparent;box-shadow:none}
+  .settings-actions{display:grid;gap:10px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -244,54 +281,80 @@
     <button class="nav-btn" id="nextMonth" aria-label="下一個月">›</button>
   </nav>
 
-  <div class="hero" id="hero"></div>
+  <div class="view" id="homeView" hidden>
+    <div class="hero" id="hero"></div>
+    <div id="onboarding"></div>
+  </div>
 
-  <div id="onboarding"></div>
-
-  <section aria-labelledby="catTitle">
-    <div class="sec-head">
-      <h2 id="catTitle">費別額度</h2>
-      <span class="hint">每個費別分開看</span>
-      <div class="spacer"></div>
-      <button class="add-btn" id="addCatBtn">＋ 新增費別</button>
-    </div>
-    <div id="catArea"></div>
-  </section>
-
-  <section id="distSection" aria-labelledby="distTitle" hidden>
-    <div class="sec-head"><h2 id="distTitle">本月花費分布</h2></div>
-    <div class="card dist" id="distArea"></div>
-  </section>
-
-  <section aria-labelledby="expTitle">
-    <div class="sec-head">
-      <h2 id="expTitle">支出紀錄</h2>
-      <span class="hint" id="expCount"></span>
-    </div>
-    <div class="filters" id="filters"></div>
-    <input class="search" id="search" type="search" placeholder="搜尋備註或費別，例如：午餐、電話費" aria-label="搜尋支出" />
-    <div id="expArea"></div>
-  </section>
-
-  <section aria-labelledby="backupTitle" id="backupSection">
-    <div class="sec-head"><h2 id="backupTitle">備份與搬移</h2></div>
-    <div class="card backup">
-      <p>你的預算、費別和支出只保存在這支手機的瀏覽器裡，不會上傳。建議定期匯出備份；換手機、清除 Safari 資料或刪掉主畫面圖示前，先匯出，之後再匯入就能接著用。</p>
-      <div class="btn-grid">
-        <button class="btn primary" id="exportBtn">匯出備份檔</button>
-        <button class="btn dark" id="importBtn">匯入備份檔</button>
-        <button class="btn" id="copyBtn">複製備份文字</button>
-        <button class="btn" id="pasteBtn">貼上備份文字</button>
+  <div class="view" id="budgetView">
+    <section aria-labelledby="catTitle" style="margin-top:6px">
+      <div class="sec-head">
+        <h2 id="catTitle">預算分配表</h2>
+        <span class="hint" id="allocHint">只顯示這個月</span>
       </div>
-      <input type="file" id="importFile" accept=".json,application/json,text/plain" hidden />
-      <button class="btn danger" id="resetBtn">清除全部資料，重新開始</button>
-    </div>
-  </section>
+      <div class="alloc-actions">
+        <button class="copy-btn" id="copyPrevBtn">⧉ 複製上月分配</button>
+        <button class="add-btn" id="addCatBtn">＋ 新增費別</button>
+      </div>
+      <div id="catArea"></div>
+    </section>
+  </div>
 
-  <p class="foot">資料保存在這支手機 · 記得定期備份<br />點任一筆支出或費別，就能編輯</p>
+  <div class="view" id="catDetailView" hidden>
+    <button class="back-btn" id="detailBack">‹ 回預算分配表</button>
+    <div id="detailArea"></div>
+    <section aria-labelledby="expTitle">
+      <div class="sec-head">
+        <h2 id="expTitle">支出</h2>
+        <span class="hint" id="expCount"></span>
+      </div>
+      <div id="expArea"></div>
+    </section>
+  </div>
+
+  <div class="view" id="statsView" hidden>
+    <section id="distSection" aria-labelledby="distTitle" style="margin-top:6px">
+      <div class="sec-head"><h2 id="distTitle">本月花費分布</h2><span class="hint">只算這個月</span></div>
+      <div class="card dist" id="distArea"></div>
+    </section>
+  </div>
+
+  <div class="view" id="settingsView" hidden>
+    <section aria-labelledby="settingsTitle" style="margin-top:6px">
+      <div class="sec-head"><h2 id="settingsTitle">設定</h2></div>
+      <div class="card backup">
+        <p>每個月份的總預算和預算分配都可以各自設定，不會混在一起。幣別是全部月份共用。</p>
+        <div class="settings-actions">
+          <button class="btn primary" id="openSettingsBtn">設定這個月的總預算與幣別</button>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="backupTitle" id="backupSection">
+      <div class="sec-head"><h2 id="backupTitle">備份與搬移</h2></div>
+      <div class="card backup">
+        <p>你的預算、費別和支出只保存在這支手機的瀏覽器裡，不會上傳。建議定期匯出備份；換手機、清除 Safari 資料或刪掉主畫面圖示前，先匯出，之後再匯入就能接著用。</p>
+        <div class="btn-grid">
+          <button class="btn primary" id="exportBtn">匯出備份檔</button>
+          <button class="btn dark" id="importBtn">匯入備份檔</button>
+          <button class="btn" id="copyBtn">複製備份文字</button>
+          <button class="btn" id="pasteBtn">貼上備份文字</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json,text/plain" hidden />
+        <button class="btn danger" id="resetBtn">清除全部資料，重新開始</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">資料保存在這支手機 · 記得定期備份<br />點費別看這個月的支出，點支出就能編輯</p>
 </div>
 
-<button class="fab" id="fab">＋ 記一筆</button>
+<nav class="toolbar" aria-label="主要工具欄">
+  <button class="tab" data-tab="home"><span data-tab-icon="home"></span>首頁</button>
+  <button class="tab on" data-tab="budget"><span data-tab-icon="budget"></span>預算</button>
+  <button class="tab add" id="tabAdd" aria-label="記一筆"><span class="plus">＋</span>記一筆</button>
+  <button class="tab" data-tab="stats"><span data-tab-icon="stats"></span>統計</button>
+  <button class="tab" data-tab="settings"><span data-tab-icon="settings"></span>設定</button>
+</nav>
 <div class="toast" id="toast" role="status"></div>
 
 <!-- 支出表單 -->
@@ -329,17 +392,17 @@
   <div class="sheet">
     <div class="grab"></div>
     <h3 id="catFormTitle">新增費別</h3>
-    <p class="sub">替每個費別設定每月額度，顏色和圖示挑鮮明一點，掃一眼就分得出來。</p>
+    <p class="sub" id="catFormSub">替這個費別設定本月分配金額，顏色和圖示挑鮮明一點，掃一眼就分得出來。</p>
     <div class="preview">
       <div class="tile" id="catPreviewTile"></div>
-      <div><b id="catPreviewName">新費別</b><span id="catPreviewSub">每月額度尚未設定</span></div>
+      <div><b id="catPreviewName">新費別</b><span id="catPreviewSub">本月分配尚未設定</span></div>
     </div>
     <div class="field">
       <label for="catName">費別名稱</label>
       <input id="catName" type="text" maxlength="16" placeholder="例如：餐飲、電話通訊、銀行金融" />
     </div>
     <div class="field">
-      <label for="catLimit">每月額度（留空或 0 表示不設上限）</label>
+      <label for="catLimit" id="catLimitLabel">本月分配金額（留空或 0 表示不設上限）</label>
       <input id="catLimit" type="number" inputmode="decimal" min="0" step="any" placeholder="例如：6000" />
     </div>
     <div class="field">
@@ -363,9 +426,9 @@
   <div class="sheet">
     <div class="grab"></div>
     <h3 id="setTitle">預算設定</h3>
-    <p class="sub">設定每月總預算，首頁就會告訴你這個月還能花多少。</p>
+    <p class="sub" id="setSub">設定這個月的總預算，首頁就會告訴你這個月還能花多少。</p>
     <div class="field">
-      <label for="setBudget">每月總預算</label>
+      <label for="setBudget" id="setBudgetLabel">這個月的總預算</label>
       <input class="amount-input" id="setBudget" type="number" inputmode="decimal" min="0" step="any" placeholder="例如：30000" />
     </div>
     <div class="field">
@@ -478,7 +541,7 @@ function pad(n){ return (n<10?"0":"")+n; }
 function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 
 var state = load();
-function blank(){ return {version:1, settings:{budget:0, currency:"TWD", hideHomeTip:false}, categories:[], expenses:[]}; }
+function blank(){ return {version:2, settings:{budget:0, currency:"TWD", hideHomeTip:false}, categories:[], expenses:[], monthlyBudgets:{}}; }
 function load(){
   try{
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -522,6 +585,38 @@ function normalize(data){
         note:String(e.note||"").slice(0,60), createdAt:Number(e.createdAt)||Date.now() };
     });
   }
+  /* Monthly allocations: { "2026-12": {budget, limits:{categoryId:amount}} }.
+     Each month is independent; copying last month only copies these amounts. */
+  if(data.monthlyBudgets && typeof data.monthlyBudgets==="object"){
+    Object.keys(data.monthlyBudgets).forEach(function(k){
+      if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k)) return;
+      var mb=data.monthlyBudgets[k]; if(!mb || typeof mb!=="object") return;
+      var limits={};
+      if(mb.limits && typeof mb.limits==="object"){
+        Object.keys(mb.limits).forEach(function(cid){
+          var mapped=idMap[String(cid)] || cid;
+          if(s.categories.some(function(c){return c.id===mapped;}))
+            limits[mapped]=Math.max(0, Number(mb.limits[cid])||0);
+        });
+      }
+      s.monthlyBudgets[k]={budget:Math.max(0, Number(mb.budget)||0), limits:limits};
+    });
+  }
+  /* Migrate the old single budget/limits into the months that already have
+     expenses (or the current month when there are none), so existing data
+     keeps showing exactly as before and other months start separate. */
+  if(Object.keys(s.monthlyBudgets).length===0 &&
+     (s.settings.budget>0 || s.categories.some(function(c){return c.limit>0;}))){
+    var legacyLimits={};
+    s.categories.forEach(function(c){ legacyLimits[c.id]=c.limit; });
+    var months={};
+    s.expenses.forEach(function(e){ months[e.date.slice(0,7)]=true; });
+    var keys=Object.keys(months);
+    if(keys.length===0){ var d=new Date(); keys=[d.getFullYear()+"-"+pad(d.getMonth()+1)]; }
+    keys.forEach(function(k){
+      s.monthlyBudgets[k]={budget:s.settings.budget, limits:Object.assign({}, legacyLimits)};
+    });
+  }
   return s;
 }
 function save(){
@@ -531,12 +626,25 @@ function save(){
 
 var now = new Date();
 var viewY = now.getFullYear(), viewM = now.getMonth()+1;
-var filterCat = "all", searchQ = "";
+var activeTab = "budget", detailCatId = null;
 
 function monthKey(y,m){ return y+"-"+pad(m); }
 function monthExpenses(){ var k=monthKey(viewY,viewM);
   return state.expenses.filter(function(e){ return e.date.slice(0,7)===k; }); }
 function catById(id){ for(var i=0;i<state.categories.length;i++) if(state.categories[i].id===id) return state.categories[i]; return null; }
+function viewKey(){ return monthKey(viewY,viewM); }
+function monthAlloc(key){ return state.monthlyBudgets[key||viewKey()] || null; }
+function ensureAlloc(key){
+  key=key||viewKey();
+  if(!state.monthlyBudgets[key]) state.monthlyBudgets[key]={budget:0, limits:{}};
+  return state.monthlyBudgets[key];
+}
+function monthBudget(){ var a=monthAlloc(); return a ? a.budget : 0; }
+function catLimit(id){ var a=monthAlloc(); return (a && a.limits[id]!=null) ? a.limits[id] : 0; }
+function prevMonthKey(){
+  var y=viewY, m=viewM-1; if(m<1){m=12;y--;} return monthKey(y,m);
+}
+function monthLabelText(){ return viewY+"年"+viewM+"月"; }
 var SYMBOLS = {TWD:"NT$", USD:"US$", JPY:"¥", EUR:"€", HKD:"HK$", CNY:"¥", KRW:"₩", GBP:"£", AUD:"A$", SGD:"S$"};
 function fmt(n){
   var cur = state.settings.currency;
@@ -550,6 +658,15 @@ function pct(used,limit){ return limit>0 ? Math.round(used/limit*100) : null; }
 var $ = function(id){ return document.getElementById(id); };
 $("settingsBtn").innerHTML = svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>');
 $("backupBtn").innerHTML = svg('<path d="M12 3v11M7.5 10 12 14.5 16.5 10"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/>');
+var TAB_ICONS={
+  home:'<path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6h4v6"/>',
+  budget:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15.5 2.5A9 9 0 0 1 21.5 8.5h-6z"/>',
+  stats:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'
+};
+document.querySelectorAll("[data-tab-icon]").forEach(function(el){
+  el.innerHTML=svg(TAB_ICONS[el.getAttribute("data-tab-icon")]||"");
+});
 
 var toastTimer=null;
 function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show");
@@ -561,13 +678,34 @@ function render(){
   $("monthLabel").textContent = viewY + " 年 " + viewM + " 月";
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone;
   $("homeTip").hidden = !!standalone || state.settings.hideHomeTip;
-  renderHero(); renderOnboarding(); renderCategories(); renderDist(); renderFilters(); renderExpenses();
+  var allocHint=$("allocHint");
+  if(allocHint){
+    var allocated=state.categories.reduce(function(a,c){return a+catLimit(c.id);},0);
+    allocHint.textContent = "只顯示"+viewM+"月" + (monthBudget()>0 ? " · 已分配 "+fmt(allocated)+"／"+fmt(monthBudget()) : "");
+  }
+  renderTabs(); renderHero(); renderOnboarding(); renderCategories(); renderDetail(); renderDist();
 }
 
+function showTab(tab){
+  activeTab=tab;
+  if(tab!=="budget") detailCatId=null;
+  render(); window.scrollTo({top:0, behavior:"smooth"});
+}
+function renderTabs(){
+  var detail = !!detailCatId;
+  $("homeView").hidden = !(activeTab==="home" && !detail);
+  $("budgetView").hidden = !(activeTab==="budget" && !detail);
+  $("catDetailView").hidden = !detail;
+  $("statsView").hidden = !(activeTab==="stats" && !detail);
+  $("settingsView").hidden = !(activeTab==="settings" && !detail);
+  document.querySelectorAll("[data-tab]").forEach(function(el){
+    el.classList.toggle("on", el.getAttribute("data-tab")===activeTab);
+  });
+}
 function renderHero(){
   var exps = monthExpenses();
   var spent = exps.reduce(function(a,e){return a+e.amount;},0);
-  var budget = state.settings.budget;
+  var budget = monthBudget();
   var isCurrent = (viewY===now.getFullYear() && viewM===now.getMonth()+1);
   var daysInMonth = new Date(viewY, viewM, 0).getDate();
   var elapsed = isCurrent ? now.getDate() : (new Date(viewY,viewM-1,1) < new Date(now.getFullYear(),now.getMonth(),1) ? daysInMonth : 1);
@@ -581,7 +719,7 @@ function renderHero(){
     var p = Math.min(100, spent/budget*100);
     var cls = spent>budget ? "over" : (spent/budget>=0.8 ? "warn" : "");
     var perDay = remain>0 ? remain/Math.max(1,daysLeft) : 0;
-    html += '<div class="k">'+(remain>=0?"本月還能花":"本月已超出預算")+'</div>'
+    html += '<div class="k">'+monthLabelText()+(remain>=0?"還能花":"已超出預算")+'</div>'
       + '<div class="remain'+(remain<0?" over":"")+'">'+fmt(Math.abs(remain))+'</div>'
       + '<div class="sub">已花 <b>'+fmt(spent)+'</b> ／ 總預算 <b>'+fmt(budget)+'</b></div>'
       + '<div class="bar"><i class="'+cls+'" style="width:'+p+'%"></i></div>'
@@ -594,20 +732,20 @@ function renderHero(){
   }else{
     html += '<div class="k">本月已花</div>'
       + '<div class="remain">'+fmt(spent)+'</div>'
-      + '<div class="sub">還沒設定每月總預算，設定後這裡會顯示還能花多少。</div>'
+      + '<div class="sub">還沒設定'+monthLabelText()+'的總預算，設定後這裡會顯示還能花多少。</div>'
       + '<div class="hero-stats">'
       + '<div><div class="t">今日花費</div><div class="v">'+fmt(todaySpent)+'</div></div>'
       + '<div><div class="t">每日平均</div><div class="v">'+fmt(avg)+'</div></div>'
       + '<div><div class="t">本月筆數</div><div class="v">'+exps.length+' 筆</div></div>'
       + '</div>'
-      + '<button class="cta" id="heroSetBudget">設定每月預算</button>';
+      + '<button class="cta" id="heroSetBudget">設定這個月的預算</button>';
   }
   $("hero").innerHTML = html;
   var b=$("heroSetBudget"); if(b) b.addEventListener("click", openSettings);
 }
 
 function renderOnboarding(){
-  var needBudget = !(state.settings.budget>0);
+  var needBudget = !(monthBudget()>0);
   var needCat = state.categories.length===0;
   var needExp = state.expenses.length===0;
   if(!needBudget && !needCat && !needExp){ $("onboarding").innerHTML=""; return; }
@@ -617,9 +755,9 @@ function renderOnboarding(){
       + (done?"":'<button class="go" id="'+btnId+'">'+btnText+' ›</button>') + '</div>';
   }
   $("onboarding").innerHTML = '<section><div class="sec-head"><h2>開始使用</h2><span class="hint">三步就能記帳</span></div><div class="steps">'
-    + step(1,"#FF4D2E","設定每月總預算","例如每月 30,000，首頁會算還能花多少",!needBudget,"obBudget","去設定")
-    + step(2,"#00BFA6","建立你的費別","餐飲、交通、電話通訊、銀行金融…每個都能設額度",!needCat,"obCat","去建立")
-    + step(3,"#3D5AFE","記下第一筆支出","點下方橘色按鈕，每天花多少都記下來",!needExp,"obExp","記一筆")
+    + step(1,"#FF4D2E","設定這個月的總預算","例如 30,000，首頁會算這個月還能花多少",!needBudget,"obBudget","去設定")
+    + step(2,"#00BFA6","建立你的費別","餐飲、交通、電話通訊、銀行金融…每個都能設本月分配",!needCat,"obCat","去建立")
+    + step(3,"#3D5AFE","記下第一筆支出","點下方工具欄中間的「記一筆」，每天花多少都記下來",!needExp,"obExp","記一筆")
     + '</div></section>';
   var a=$("obBudget"); if(a) a.addEventListener("click", openSettings);
   var b=$("obCat"); if(b) b.addEventListener("click", function(){ openCatForm(null); });
@@ -636,38 +774,48 @@ function renderCategories(){
       return '<button class="chip" data-suggest="'+i+'"><span class="dot" style="background:'+s.color+'">'+iconSvg(s.icon)+'</span>'+esc(s.name)+'</button>';
     }).join("");
     area.innerHTML = '<div class="card empty" style="text-align:left">'
-      + '<b style="color:var(--ink);font-size:16px">還沒有費別</b><br>點下面的建議快速新增，或用右上角「新增費別」自己命名、挑顏色和圖示。新增後點費別卡片就能設定每月額度。'
+      + '<b style="color:var(--ink);font-size:16px">還沒有費別</b><br>點下面的建議快速新增，或用右上角「新增費別」自己命名、挑顏色和圖示。新增後點費別卡片下方的編輯，就能設定本月分配金額。'
       + '<div class="chips" style="margin-top:14px">'+chips+'</div></div>';
     bindSuggest(area); return;
   }
   var html = '<div class="cat-grid">';
   state.categories.forEach(function(c){
-    var used=catUsed(c.id), p=pct(used,c.limit);
-    var barW = c.limit>0 ? Math.min(100, used/c.limit*100) : (used>0?100:0);
-    var barColor = (c.limit>0 && used>c.limit) ? "#E02424" : c.color;
+    var limit=catLimit(c.id);
+    var used=catUsed(c.id), p=pct(used,limit);
+    var barW = limit>0 ? Math.min(100, used/limit*100) : (used>0?100:0);
+    var barColor = (limit>0 && used>limit) ? "#E02424" : c.color;
     var badge="", leftText="";
-    if(c.limit>0){
-      if(used>c.limit){ badge='<span class="badge" style="background:#FDE3E3;color:#B42318">超支 '+p+'%</span>';
-        leftText='<span style="color:#E02424">超出 '+fmt(used-c.limit)+'</span>'; }
-      else if(p>=80){ badge='<span class="badge" style="background:#FFF0D5;color:#92580A">接近額度 '+p+'%</span>';
-        leftText='還剩 '+fmt(c.limit-used); }
+    if(limit>0){
+      if(used>limit){ badge='<span class="badge" style="background:#FDE3E3;color:#B42318">超支 '+p+'%</span>';
+        leftText='<span style="color:#E02424">超出 '+fmt(used-limit)+'</span>'; }
+      else if(p>=80){ badge='<span class="badge" style="background:#FFF0D5;color:#92580A">接近上限 '+p+'%</span>';
+        leftText='還剩 '+fmt(limit-used); }
       else { badge='<span class="badge" style="background:'+c.color+'22;color:'+c.color+'">已用 '+p+'%</span>';
-        leftText='還剩 '+fmt(c.limit-used); }
+        leftText='還剩 '+fmt(limit-used); }
     }else{
-      badge='<span class="badge" style="background:var(--card2);color:var(--muted)">未設額度</span>';
-      leftText='點編輯設定額度';
+      badge='<span class="badge" style="background:var(--card2);color:var(--muted)">本月未分配</span>';
+      leftText='點編輯設定分配';
     }
-    html += '<div class="card cat" data-cat="'+esc(c.id)+'" role="button" tabindex="0" aria-label="編輯費別 '+esc(c.name)+'">'
+    html += '<div class="card cat" data-cat="'+esc(c.id)+'" role="button" tabindex="0" aria-label="查看 '+esc(c.name)+' 這個月的支出">'
       + '<div class="cat-top"><div class="tile" style="background:'+c.color+'">'+iconSvg(c.icon)+'</div>'
       + '<div><div class="cat-name">'+esc(c.name)+'</div><div class="cat-sub">'
-      + (c.limit>0 ? "每月額度 "+fmt(c.limit) : "每月額度尚未設定") + '</div></div>'+badge+'</div>'
+      + (limit>0 ? "本月分配 "+fmt(limit) : "本月分配尚未設定") + '</div></div>'+badge+'<span class="chev">›</span></div>'
       + '<div class="cat-amounts"><span class="used">'+fmt(used)+'</span>'
-      + (c.limit>0?'<span class="of">／ '+fmt(c.limit)+'</span>':'<span class="of">本月已用</span>')
+      + (limit>0?'<span class="of">／ '+fmt(limit)+'</span>':'<span class="of">本月已用</span>')
       + '<span class="left">'+leftText+'</span></div>'
       + '<div class="track"><i style="width:'+barW+'%;background:'+barColor+'"></i></div>'
-      + '<div class="cat-foot"><span>'+(p===null?"":("使用率 "+p+"%"))+'</span>'
-      + '<button class="edit" data-edit-cat="'+esc(c.id)+'">編輯額度／顏色</button></div></div>';
+      + '<div class="cat-foot"><span>'+(p===null?"點卡片看這個月的支出":("使用率 "+p+"% · 點卡片看支出"))+'</span>'
+      + '<button class="edit" data-edit-cat="'+esc(c.id)+'">編輯分配／顏色</button></div></div>';
   });
+  var uncatUsed=monthExpenses().filter(function(e){return !catById(e.categoryId);})
+    .reduce(function(a,e){return a+e.amount;},0);
+  if(uncatUsed>0){
+    html += '<div class="card cat" data-cat="none" role="button" tabindex="0" aria-label="查看未分類這個月的支出">'
+      + '<div class="cat-top"><div class="tile" style="background:#9AA5A0">'+iconSvg("star")+'</div>'
+      + '<div><div class="cat-name">未分類</div><div class="cat-sub">已刪除費別的支出</div></div>'
+      + '<span class="badge" style="background:var(--card2);color:var(--muted)">本月</span><span class="chev">›</span></div>'
+      + '<div class="cat-amounts"><span class="used">'+fmt(uncatUsed)+'</span><span class="of">本月已用</span></div></div>';
+  }
   html += '</div>';
   var remaining = SUGGESTIONS.filter(function(s){
     return !state.categories.some(function(c){return c.name===s.name;}); });
@@ -680,12 +828,16 @@ function renderCategories(){
   area.innerHTML=html;
   bindSuggest(area);
   area.querySelectorAll("[data-cat]").forEach(function(el){
+    function openDetail(){
+      detailCatId=el.getAttribute("data-cat"); activeTab="budget";
+      render(); window.scrollTo({top:0, behavior:"smooth"});
+    }
     el.addEventListener("click", function(ev){
       if(ev.target.closest("[data-edit-cat]")) return;
-      filterCat = (filterCat===el.getAttribute("data-cat")) ? "all" : el.getAttribute("data-cat");
-      renderFilters(); renderExpenses();
-      document.getElementById("expTitle").scrollIntoView({behavior:"smooth", block:"start"});
-      toast(filterCat==="all" ? "顯示全部支出" : "只看這個費別的支出，再點一次取消");
+      openDetail();
+    });
+    el.addEventListener("keydown", function(ev){
+      if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); openDetail(); }
     });
   });
   area.querySelectorAll("[data-edit-cat]").forEach(function(el){
@@ -700,7 +852,7 @@ function bindSuggest(area){
       if(state.categories.some(function(c){return c.name===s.name;})){ toast("已經有「"+s.name+"」了"); return; }
       var cat={id:uid(), name:s.name, limit:0, color:s.color, icon:s.icon};
       state.categories.push(cat); save(); render();
-      toast("已新增「"+s.name+"」，點卡片下方的編輯可設定額度");
+      toast("已新增「"+s.name+"」，點卡片下方的編輯可設定本月分配");
     });
   });
 }
@@ -708,9 +860,11 @@ function bindSuggest(area){
 function renderDist(){
   var exps=monthExpenses();
   var spent=exps.reduce(function(a,e){return a+e.amount;},0);
-  var sec=$("distSection");
-  if(spent<=0 || state.categories.length===0){ sec.hidden=true; return; }
-  sec.hidden=false;
+  if(spent<=0){
+    $("distArea").innerHTML='<div class="empty" style="padding:12px">'
+      + monthLabelText()+'還沒有支出，記了之後這裡會顯示分布。</div>';
+    return;
+  }
   var rows=state.categories.map(function(c){return {c:c, used:catUsed(c.id)};})
     .filter(function(r){return r.used>0;}).sort(function(a,b){return b.used-a.used;});
   var other=exps.filter(function(e){return !catById(e.categoryId);})
@@ -724,38 +878,38 @@ function renderDist(){
   $("distArea").innerHTML='<div class="stack">'+stack+'</div><div class="legend">'+legend+'</div>';
 }
 
-function renderFilters(){
-  var html='<button class="fchip'+(filterCat==="all"?" on":"")+'" data-filter="all">全部</button>';
-  state.categories.forEach(function(c){
-    html+='<button class="fchip'+(filterCat===c.id?" on":"")+'" data-filter="'+esc(c.id)+'"><i style="background:'+c.color+'"></i>'+esc(c.name)+'</button>';
-  });
-  if(state.expenses.some(function(e){return !catById(e.categoryId);})){
-    html+='<button class="fchip'+(filterCat==="none"?" on":"")+'" data-filter="none">未分類</button>';
-  }
-  $("filters").innerHTML=html;
-  $("filters").querySelectorAll("[data-filter]").forEach(function(el){
-    el.addEventListener("click", function(){ filterCat=el.getAttribute("data-filter"); renderFilters(); renderExpenses(); });
-  });
-}
-
-function renderExpenses(){
-  var list=monthExpenses().slice().sort(function(a,b){
-    return b.date.localeCompare(a.date) || (b.createdAt-a.createdAt); });
-  if(filterCat==="none") list=list.filter(function(e){return !catById(e.categoryId);});
-  else if(filterCat!=="all") list=list.filter(function(e){return e.categoryId===filterCat;});
-  if(searchQ){
-    var q=searchQ.toLowerCase();
-    list=list.filter(function(e){ var c=catById(e.categoryId);
-      return (e.note||"").toLowerCase().indexOf(q)>=0 || (c && c.name.toLowerCase().indexOf(q)>=0); });
-  }
-  $("expCount").textContent = list.length ? ("共 "+list.length+" 筆 · "+fmt(list.reduce(function(a,e){return a+e.amount;},0))) : "";
+function renderDetail(){
+  if(!detailCatId) return;
+  var isNone = detailCatId==="none";
+  var c = isNone ? null : catById(detailCatId);
+  if(!isNone && !c){ detailCatId=null; renderTabs(); return; }
+  var name=c?c.name:"未分類", color=c?c.color:"#9AA5A0", icon=c?c.icon:"star";
+  var limit=c?catLimit(c.id):0;
+  var list=monthExpenses().filter(function(e){
+    return isNone ? !catById(e.categoryId) : e.categoryId===c.id;
+  }).sort(function(a,b){ return b.date.localeCompare(a.date) || (b.createdAt-a.createdAt); });
+  var used=list.reduce(function(a,e){return a+e.amount;},0);
+  var p=pct(used,limit);
+  var barW=limit>0?Math.min(100,used/limit*100):(used>0?100:0);
+  var barColor=(limit>0&&used>limit)?"#E02424":color;
+  $("detailArea").innerHTML='<div class="card detail-hero">'
+    + '<div class="detail-top"><div class="tile" style="background:'+color+'">'+iconSvg(icon)+'</div>'
+    + '<div><h2>'+esc(name)+'</h2><div class="sub">'+monthLabelText()+' · 只顯示這個月</div></div></div>'
+    + '<div class="detail-stats">'
+    + '<div><div class="t">本月分配</div><div class="v">'+(limit>0?fmt(limit):"未設定")+'</div></div>'
+    + '<div><div class="t">已用</div><div class="v">'+fmt(used)+'</div></div>'
+    + '<div><div class="t">還剩</div><div class="v" style="'+(limit>0&&used>limit?"color:#E02424":"")+'">'
+    + (limit>0?fmt(Math.max(0,limit-used)):"—")+'</div></div></div>'
+    + '<div class="track"><i style="width:'+barW+'%;background:'+barColor+'"></i></div>'
+    + (c?'<button class="detail-edit" id="detailEdit">編輯這個月的分配／顏色 ›</button>':"")
+    + '</div>';
+  var de=$("detailEdit");
+  if(de) de.addEventListener("click", function(){ openCatForm(c); });
+  $("expTitle").textContent=monthLabelText()+"・"+name+"的支出";
+  $("expCount").textContent=list.length?("共 "+list.length+" 筆 · "+fmt(used)):"";
   var area=$("expArea");
   if(list.length===0){
-    area.innerHTML='<div class="card empty"><span class="big">🧾</span>'
-      + (state.expenses.length===0
-          ? "還沒有任何支出紀錄。<br>點下方「＋ 記一筆」，把今天的花費記下來吧。"
-          : "這個月份（或目前篩選）沒有支出。<br>換個月份，或清除搜尋看看。")
-      + '</div>';
+    area.innerHTML='<div class="card empty dashed">目前還沒有支出</div>';
     return;
   }
   var groups={}, order=[];
@@ -770,12 +924,10 @@ function renderExpenses(){
     html+='<div class="day-head"><b>'+label+'</b><span>'+groups[date].length+' 筆</span><span class="total">'+fmt(total)+'</span></div>';
     html+='<div class="card exp-list">';
     groups[date].forEach(function(e){
-      var c=catById(e.categoryId);
-      var color=c?c.color:"#9AA5A0", icon=c?c.icon:"star", cname=c?c.name:"未分類";
       html+='<button class="exp" data-exp="'+esc(e.id)+'">'
         + '<span class="tile small" style="background:'+color+'">'+iconSvg(icon)+'</span>'
-        + '<span class="main"><span class="note">'+esc(e.note||cname)+'</span>'
-        + '<span class="meta"><i style="background:'+color+'"></i>'+esc(cname)+'</span></span>'
+        + '<span class="main"><span class="note">'+esc(e.note||name)+'</span>'
+        + '<span class="meta"><i style="background:'+color+'"></i>'+esc(name)+'</span></span>'
         + '<span class="amt">−'+fmt(e.amount)+'</span></button>';
     });
     html+='</div>';
@@ -815,7 +967,7 @@ function openExpForm(exp){
     openCatForm(null); return;
   }
   editingExpId = exp ? exp.id : null;
-  expCatId = exp ? exp.categoryId : (filterCat!=="all" && filterCat!=="none" ? filterCat : state.categories[0].id);
+  expCatId = exp ? exp.categoryId : (detailCatId && detailCatId!=="none" ? detailCatId : state.categories[0].id);
   if(!catById(expCatId)) expCatId=state.categories[0].id;
   $("expFormTitle").textContent = exp ? "編輯支出" : "記一筆支出";
   $("expAmount").value = exp ? exp.amount : "";
@@ -850,7 +1002,9 @@ $("expSave").addEventListener("click", function(){
     state.expenses.push({id:uid(), amount:amount, date:date, categoryId:expCatId, note:note, createdAt:Date.now()});
     toast("已記下 "+fmt(amount));
   }
-  var p=date.split("-").map(Number); viewY=p[0]; viewM=p[1];
+  var p=date.split("-").map(Number);
+  if(p[0]!==viewY || p[1]!==viewM) detailCatId=null;
+  viewY=p[0]; viewM=p[1];
   save(); closeSheet("expOverlay"); render();
 });
 $("expCancel").addEventListener("click", function(){ closeSheet("expOverlay"); });
@@ -869,8 +1023,10 @@ function openCatForm(cat){
   selColor = cat ? cat.color : COLORS[state.categories.length % COLORS.length][0];
   selIcon = cat ? cat.icon : "food";
   $("catFormTitle").textContent = cat ? "編輯費別" : "新增費別";
+  $("catFormSub").textContent = "分配金額只套用到"+monthLabelText()+"，其他月份不會跟著改。";
+  $("catLimitLabel").textContent = monthLabelText()+"分配金額（留空或 0 表示不設上限）";
   $("catName").value = cat ? cat.name : "";
-  $("catLimit").value = cat && cat.limit>0 ? cat.limit : "";
+  $("catLimit").value = cat && catLimit(cat.id)>0 ? catLimit(cat.id) : "";
   $("catDelete").hidden = !cat;
   renderColorPick(); renderIconPick(); updateCatPreview();
   openSheet("catOverlay");
@@ -881,7 +1037,7 @@ function updateCatPreview(){
   $("catPreviewTile").style.background=selColor;
   $("catPreviewTile").innerHTML=iconSvg(selIcon);
   $("catPreviewName").textContent=name;
-  $("catPreviewSub").textContent = limit>0 ? "每月額度 "+fmt(limit) : "每月額度尚未設定";
+  $("catPreviewSub").textContent = limit>0 ? monthLabelText()+"分配 "+fmt(limit) : "本月分配尚未設定";
 }
 function renderColorPick(){
   $("colorPick").innerHTML=COLORS.map(function(c){
@@ -914,10 +1070,12 @@ $("catSave").addEventListener("click", function(){
   var limit=Math.max(0, Number($("catLimit").value)||0);
   if(editingCatId){
     var c=catById(editingCatId);
-    if(c){ c.name=name; c.limit=limit; c.color=selColor; c.icon=selIcon; }
-    toast("費別已更新");
+    if(c){ c.name=name; c.color=selColor; c.icon=selIcon; ensureAlloc().limits[c.id]=limit; }
+    toast("費別已更新，只改"+monthLabelText()+"的分配");
   }else{
-    state.categories.push({id:uid(), name:name, limit:limit, color:selColor, icon:selIcon});
+    var newCat={id:uid(), name:name, limit:0, color:selColor, icon:selIcon};
+    state.categories.push(newCat);
+    ensureAlloc().limits[newCat.id]=limit;
     toast("已新增費別「"+name+"」");
   }
   save(); closeSheet("catOverlay"); render();
@@ -932,30 +1090,37 @@ $("catDelete").addEventListener("click", function(){
             : "這個費別目前沒有支出紀錄。",
     "刪除費別", function(){
       state.categories=state.categories.filter(function(x){return x.id!==editingCatId;});
-      if(filterCat===editingCatId) filterCat="all";
+      Object.keys(state.monthlyBudgets).forEach(function(k){
+        delete state.monthlyBudgets[k].limits[editingCatId];
+      });
+      if(detailCatId===editingCatId) detailCatId=null;
       save(); closeSheet("catOverlay"); render(); toast("費別已刪除");
     });
 });
 
 /* settings */
 function openSettings(){
-  $("setBudget").value = state.settings.budget>0 ? state.settings.budget : "";
+  $("setSub").textContent = "總預算只套用到"+monthLabelText()+"，其他月份各自設定；幣別全部月份共用。";
+  $("setBudgetLabel").textContent = monthLabelText()+"總預算";
+  $("setBudget").value = monthBudget()>0 ? monthBudget() : "";
   $("setCurrency").innerHTML=CURRENCIES.map(function(c){
     return '<option value="'+c.code+'"'+(c.code===state.settings.currency?" selected":"")+'>'+c.label+"（"+c.code+"）</option>";
   }).join("");
   openSheet("setOverlay");
 }
 $("setSave").addEventListener("click", function(){
-  state.settings.budget=Math.max(0, Number($("setBudget").value)||0);
+  ensureAlloc().budget=Math.max(0, Number($("setBudget").value)||0);
   state.settings.currency=$("setCurrency").value;
-  save(); closeSheet("setOverlay"); render(); toast("預算設定已儲存");
+  save(); closeSheet("setOverlay"); render();
+  toast(monthLabelText()+"的預算已儲存");
 });
 $("setCancel").addEventListener("click", function(){ closeSheet("setOverlay"); });
 
 /* backup */
 function backupText(){
-  return JSON.stringify({app:"記帳本", exportedAt:new Date().toISOString(),
-    settings:state.settings, categories:state.categories, expenses:state.expenses}, null, 2);
+  return JSON.stringify({app:"記帳本", version:2, exportedAt:new Date().toISOString(),
+    settings:state.settings, categories:state.categories, expenses:state.expenses,
+    monthlyBudgets:state.monthlyBudgets}, null, 2);
 }
 function doExport(){
   var blob=new Blob([backupText()],{type:"application/json"});
@@ -976,7 +1141,7 @@ function applyImport(text){
     "取代並匯入", function(){
       var hideTip=state.settings.hideHomeTip;
       state=next; state.settings.hideHomeTip=hideTip;
-      filterCat="all"; searchQ=""; $("search").value="";
+      detailCatId=null; activeTab="budget";
       save(); closeSheet("pasteOverlay"); render(); toast("備份已匯入");
     });
 }
@@ -1014,7 +1179,7 @@ $("resetBtn").addEventListener("click", function(){
     "全部清除", function(){
       var hideTip=state.settings.hideHomeTip;
       state=blank(); state.settings.hideHomeTip=hideTip;
-      filterCat="all"; searchQ=""; $("search").value="";
+      detailCatId=null; activeTab="budget";
       save(); render(); toast("已清除，重新開始");
     });
 });
@@ -1024,15 +1189,45 @@ $("prevMonth").addEventListener("click", function(){ viewM--; if(viewM<1){viewM=
 $("nextMonth").addEventListener("click", function(){ viewM++; if(viewM>12){viewM=1;viewY++;} render(); });
 $("thisMonth").addEventListener("click", function(){ var d=new Date(); viewY=d.getFullYear(); viewM=d.getMonth()+1; render(); });
 $("addCatBtn").addEventListener("click", function(){ openCatForm(null); });
-$("fab").addEventListener("click", function(){ openExpForm(null); });
-$("settingsBtn").addEventListener("click", openSettings);
+$("copyPrevBtn").addEventListener("click", function(){
+  var prevKey=prevMonthKey(), prev=monthAlloc(prevKey);
+  var prevParts=prevKey.split("-");
+  var prevLabel=prevParts[0]+"年"+Number(prevParts[1])+"月";
+  if(!prev || (prev.budget<=0 && !Object.keys(prev.limits).some(function(k){return prev.limits[k]>0;}))){
+    toast(prevLabel+"還沒有預算分配可以複製"); return;
+  }
+  function doCopy(){
+    state.monthlyBudgets[viewKey()]={budget:prev.budget, limits:Object.assign({}, prev.limits)};
+    save(); render();
+    toast("已把"+prevLabel+"的分配複製到"+monthLabelText()+"，支出沒有複製");
+  }
+  var cur=monthAlloc();
+  var hasCur=cur && (cur.budget>0 || Object.keys(cur.limits).some(function(k){return cur.limits[k]>0;}));
+  if(hasCur){
+    askConfirm("複製上月分配？",
+      monthLabelText()+"已經有自己的分配了。複製後會用"+prevLabel+"的總預算和各費別分配取代，支出不會被複製或刪除。",
+      "取代並複製", doCopy);
+  }else doCopy();
+});
+$("detailBack").addEventListener("click", function(){
+  detailCatId=null; activeTab="budget"; render();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+document.querySelectorAll("[data-tab]").forEach(function(el){
+  el.addEventListener("click", function(){ showTab(el.getAttribute("data-tab")); });
+});
+$("tabAdd").addEventListener("click", function(){ openExpForm(null); });
+$("settingsBtn").addEventListener("click", function(){ showTab("settings"); });
+$("openSettingsBtn").addEventListener("click", openSettings);
 $("backupBtn").addEventListener("click", function(){
-  document.getElementById("backupSection").scrollIntoView({behavior:"smooth"});
+  showTab("settings");
+  setTimeout(function(){
+    document.getElementById("backupSection").scrollIntoView({behavior:"smooth"});
+  }, 60);
 });
 $("tipClose").addEventListener("click", function(){
   state.settings.hideHomeTip=true; save(); render();
 });
-$("search").addEventListener("input", function(ev){ searchQ=ev.target.value.trim(); renderExpenses(); });
 
 render();
 })();
