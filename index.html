@@ -255,6 +255,46 @@
   .detail-edit{color:var(--accent);font-weight:850;min-height:40px;padding:0 2px}
   .empty.dashed{border:1.5px dashed var(--line);background:transparent;box-shadow:none}
   .settings-actions{display:grid;gap:10px;margin-top:14px}
+
+  /* cloud sync card */
+  .sync-card{padding:18px}
+  .sync-status{display:flex;align-items:center;gap:12px}
+  .sync-dot{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:rgba(0,191,166,.16);color:#00796b;font-size:22px;font-weight:900}
+  .sync-card.off .sync-dot{background:var(--card2);color:var(--muted)}
+  .sync-card.err .sync-dot{background:rgba(255,77,46,.14);color:var(--accent)}
+  .sync-title{font-weight:900;font-size:17px}
+  .sync-sub{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.55;word-break:break-all}
+  .sync-actions{display:grid;gap:10px;margin-top:14px}
+  .sidebar-brand,.sidebar-account{display:none}
+  /* desktop layout */
+  @media (min-width:900px){
+    body{padding-left:236px}
+    .wrap{max-width:1120px;padding:28px 36px 40px}
+    .toolbar{left:0;top:0;bottom:0;transform:none;width:236px;height:100dvh;
+      display:flex;flex-direction:column;align-items:stretch;gap:6px;
+      border-top:none;border-right:1px solid var(--line);padding:26px 16px 20px;
+      box-shadow:10px 0 30px rgba(20,52,46,.06)}
+    .sidebar-brand{display:block;font-size:24px;font-weight:900;padding:2px 12px 20px}
+    .sidebar-brand span{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin-top:3px}
+    .tab{flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;
+      padding:0 16px;font-size:15.5px;border-radius:15px}
+    .tab.add{order:5;background:var(--accent);color:#fff;margin-top:10px;justify-content:center}
+    .tab.add .plus{width:auto;height:auto;margin:0;border:none;box-shadow:none;
+      background:transparent;font-size:20px}
+    .sidebar-account{display:block;margin-top:auto;padding:14px 12px 2px;
+      border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.6;word-break:break-all}
+    .sidebar-account b{color:var(--ink);font-size:14px}
+    .sidebar-account .ok{color:#00796b;font-weight:850}
+    .cat-grid{grid-template-columns:repeat(3,1fr)}
+    .hero{padding:30px 32px 24px}
+    .sheet{max-width:560px}
+    .toast{bottom:34px}
+    .foot{padding-bottom:10px}
+  }
+  @media (min-width:900px) and (max-width:1120px){
+    .cat-grid{grid-template-columns:repeat(2,1fr)}
+  }
 </style>
 </head>
 <body>
@@ -326,10 +366,26 @@
         </div>
       </div>
     </section>
+    <section aria-labelledby="syncTitle">
+      <div class="sec-head"><h2 id="syncTitle">雲端同步</h2></div>
+      <div class="card sync-card off" id="syncCard">
+        <div class="sync-status">
+          <div class="sync-dot" id="syncDot">☁</div>
+          <div>
+            <div class="sync-title" id="syncStatusTitle">尚未登入</div>
+            <div class="sync-sub" id="syncStatusSub">用 Google 帳號登入後，手機和電腦會自動同步同一份記帳資料。</div>
+          </div>
+        </div>
+        <div class="sync-actions">
+          <button class="btn primary" id="syncLoginBtn">用 Google 登入同步</button>
+          <button class="btn" id="syncLogoutBtn" hidden>登出</button>
+        </div>
+      </div>
+    </section>
     <section aria-labelledby="backupTitle" id="backupSection">
       <div class="sec-head"><h2 id="backupTitle">備份與搬移</h2></div>
       <div class="card backup">
-        <p>你的預算、費別和支出只保存在這支手機的瀏覽器裡，不會上傳。建議定期匯出備份；換手機、清除 Safari 資料或刪掉主畫面圖示前，先匯出，之後再匯入就能接著用。</p>
+        <p>登入同步後，資料會存在你的 Google 帳號雲端，手機和電腦自動一致；沒登入時只存在這台裝置。建議偶爾匯出備份，多一層保障。</p>
         <div class="btn-grid">
           <button class="btn primary" id="exportBtn">匯出備份檔</button>
           <button class="btn dark" id="importBtn">匯入備份檔</button>
@@ -342,15 +398,17 @@
     </section>
   </div>
 
-  <p class="foot">資料保存在這支手機 · 記得定期備份<br />點費別看這個月的支出，點支出就能編輯</p>
+  <p class="foot">登入 Google 後手機與電腦自動同步 · 也記得定期備份<br />點費別看這個月的支出，點支出就能編輯</p>
 </div>
 
 <nav class="toolbar" aria-label="主要工具欄">
+  <div class="sidebar-brand">記帳本<span>每天花多少，一眼看清楚</span></div>
   <button class="tab" data-tab="home"><span data-tab-icon="home"></span>首頁</button>
   <button class="tab on" data-tab="budget"><span data-tab-icon="budget"></span>預算</button>
   <button class="tab add" id="tabAdd" aria-label="記一筆"><span class="plus">＋</span>記一筆</button>
   <button class="tab" data-tab="stats"><span data-tab-icon="stats"></span>統計</button>
   <button class="tab" data-tab="settings"><span data-tab-icon="settings"></span>設定</button>
+  <div class="sidebar-account" id="sidebarAccount">尚未登入同步</div>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 
@@ -538,7 +596,7 @@ function pad(n){ return (n<10?"0":"")+n; }
 function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 
 var state = load();
-function blank(){ return {version:2, settings:{budget:0, currency:"TWD", hideHomeTip:false}, categories:[], expenses:[], monthlyBudgets:{}}; }
+function blank(){ return {version:2, updatedAt:0, settings:{budget:0, currency:"TWD", hideHomeTip:false}, categories:[], expenses:[], monthlyBudgets:{}}; }
 function load(){
   try{
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -550,6 +608,7 @@ function load(){
 function normalize(data){
   if(!data || typeof data!=="object") return null;
   var s = blank();
+  s.updatedAt = Math.max(0, Number(data.updatedAt)||0);
   if(data.settings && typeof data.settings==="object"){
     s.settings.budget = Math.max(0, Number(data.settings.budget)||0);
     var cur = String(data.settings.currency||"TWD");
@@ -616,10 +675,26 @@ function normalize(data){
   }
   return s;
 }
+var suppressSync=false;
 function save(){
+  if(!suppressSync) state.updatedAt=Date.now();
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch(e){ toast("儲存空間不足，建議先匯出備份"); }
+  if(!suppressSync && window.__ledgerLocalSave) window.__ledgerLocalSave();
 }
+/* Hooks for the Firebase sync module below. */
+window.__ledgerHooks={
+  getState:function(){ return state; },
+  applyRemote:function(data){
+    var next=normalize(data); if(!next) return false;
+    suppressSync=true; state=next;
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+    suppressSync=false;
+    if(typeof renderAll==="function") renderAll();
+    return true;
+  },
+  toast:function(m){ toast(m); }
+};
 
 var now = new Date();
 var viewY = now.getFullYear(), viewM = now.getMonth()+1;
@@ -1223,6 +1298,152 @@ $("backupBtn").addEventListener("click", function(){
 
 render();
 })();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+         getRedirectResult, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  "apiKey": "AIzaSyDzQVrFTA1urToT5_-AIDkzf0KACfPr9wg",
+  "appId": "1:734912976057:web:5a9551f95acf0b62c43768",
+  "authDomain": "expense-ledger-yoyo.firebaseapp.com",
+  "messagingSenderId": "734912976057",
+  "projectId": "expense-ledger-yoyo",
+  "storageBucket": "expense-ledger-yoyo.firebasestorage.app"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const hooks = window.__ledgerHooks;
+const $ = id => document.getElementById(id);
+let user = null, unsub = null, lastRemoteAt = 0, uploadTimer = null, firstSyncDone = false;
+
+function setStatus(kind, title, sub){
+  const card = $("syncCard"); if(!card) return;
+  card.className = "card sync-card" + (kind==="off" ? " off" : kind==="err" ? " err" : "");
+  $("syncDot").textContent = kind==="ok" ? "✓" : kind==="err" ? "!" : "☁";
+  $("syncStatusTitle").textContent = title;
+  $("syncStatusSub").textContent = sub;
+  $("syncLoginBtn").hidden = !!user;
+  $("syncLogoutBtn").hidden = !user;
+  const side = $("sidebarAccount");
+  if(side){
+    side.innerHTML = user
+      ? "<b>" + escapeHtml(user.displayName || "已登入") + "</b><br>" +
+        escapeHtml(user.email || "") + "<br><span class=\"ok\">● " + escapeHtml(title) + "</span>"
+      : "尚未登入同步";
+  }
+}
+function escapeHtml(v){ const d=document.createElement("div"); d.textContent=v; return d.innerHTML; }
+function hasData(st){
+  return !!st && ((st.expenses && st.expenses.length>0) ||
+    Object.keys(st.monthlyBudgets||{}).some(k=> (st.monthlyBudgets[k].budget||0)>0) ||
+    (st.categories && st.categories.length>0));
+}
+function docRef(){ return doc(db, "users", user.uid, "ledger", "main"); }
+async function upload(){
+  if(!user) return;
+  const st = hooks.getState();
+  try{
+    await setDoc(docRef(), { data: JSON.stringify(st), updatedAt: st.updatedAt || Date.now() });
+    lastRemoteAt = st.updatedAt || Date.now();
+    setStatus("ok", "已同步", (user.email||"") + "・上次同步：剛剛");
+  }catch(e){
+    setStatus("err", "同步失敗", "資料先存在這台裝置，網路恢復後會再試。(" + (e.code||e.message||"") + ")");
+  }
+}
+window.__ledgerLocalSave = function(){
+  if(!user || !firstSyncDone) return;
+  setStatus("ok", "同步中…", user.email || "");
+  clearTimeout(uploadTimer);
+  uploadTimer = setTimeout(upload, 600);
+};
+async function initialSync(){
+  const local = hooks.getState();
+  let snap;
+  try{ snap = await getDoc(docRef()); }
+  catch(e){ setStatus("err","同步失敗","讀不到雲端資料。("+(e.code||e.message||"")+")"); return; }
+  if(!snap.exists()){
+    firstSyncDone = true;
+    await upload();
+    hooks.toast("已把這台裝置的資料上傳，開始同步");
+    return;
+  }
+  const remote = snap.data();
+  let remoteState = null;
+  try{ remoteState = JSON.parse(remote.data); }catch(e){}
+  const remoteAt = Number(remote.updatedAt) || (remoteState && remoteState.updatedAt) || 0;
+  lastRemoteAt = remoteAt;
+  const same = remoteState && JSON.stringify(remoteState) === JSON.stringify(local);
+  if(same){ firstSyncDone = true; setStatus("ok","已同步",(user.email||"")+"・上次同步：剛剛"); return; }
+  if(hasData(local) && hasData(remoteState) && !localStorage.getItem("ledger-synced-"+user.uid)){
+    const useLocal = confirm("雲端和這台裝置各有一份記帳資料。\n\n按「確定」：用這台裝置的資料覆蓋雲端（建議在資料最完整的那台裝置這樣做）。\n按「取消」：用雲端資料覆蓋這台裝置。");
+    firstSyncDone = true;
+    localStorage.setItem("ledger-synced-"+user.uid, "1");
+    if(useLocal){ local.updatedAt = Date.now(); await upload(); }
+    else { hooks.applyRemote(remoteState); setStatus("ok","已同步",(user.email||"")+"・已載入雲端資料"); }
+    return;
+  }
+  firstSyncDone = true;
+  localStorage.setItem("ledger-synced-"+user.uid, "1");
+  if((local.updatedAt||0) > remoteAt && hasData(local)){
+    await upload();
+  }else if(remoteState){
+    hooks.applyRemote(remoteState);
+    setStatus("ok","已同步",(user.email||"")+"・上次同步：剛剛");
+  }
+}
+function watchRemote(){
+  if(unsub) unsub();
+  unsub = onSnapshot(docRef(), snap=>{
+    if(!snap.exists() || !firstSyncDone) return;
+    const remote = snap.data();
+    const remoteAt = Number(remote.updatedAt)||0;
+    if(remoteAt <= lastRemoteAt) return;
+    let remoteState=null;
+    try{ remoteState = JSON.parse(remote.data); }catch(e){ return; }
+    const local = hooks.getState();
+    if(remoteAt > (local.updatedAt||0)){
+      lastRemoteAt = remoteAt;
+      hooks.applyRemote(remoteState);
+      setStatus("ok","已同步",(user.email||"")+"・已收到其他裝置的更新");
+    }
+  }, e=> setStatus("err","同步中斷","即時同步連線出問題，重新整理頁面再試。"));
+}
+getRedirectResult(auth).catch(()=>{});
+onAuthStateChanged(auth, async u=>{
+  user = u; firstSyncDone = false;
+  if(!u){
+    if(unsub){ unsub(); unsub=null; }
+    setStatus("off","尚未登入","用 Google 帳號登入後，手機和電腦會自動同步同一份記帳資料。");
+    return;
+  }
+  setStatus("ok","同步中…", u.email||"");
+  await initialSync();
+  watchRemote();
+});
+$("syncLoginBtn").addEventListener("click", async ()=>{
+  const provider = new GoogleAuthProvider();
+  try{ await signInWithPopup(auth, provider); }
+  catch(e){
+    if(e.code==="auth/popup-blocked" || e.code==="auth/operation-not-supported-in-this-environment"
+       || e.code==="auth/cancelled-popup-request"){
+      try{ await signInWithRedirect(auth, provider); }
+      catch(e2){ hooks.toast("登入失敗，請再試一次"); }
+    }else if(e.code!=="auth/popup-closed-by-user"){
+      hooks.toast("登入失敗：" + (e.code||"請再試一次"));
+    }
+  }
+});
+$("syncLogoutBtn").addEventListener("click", async ()=>{
+  await signOut(auth);
+  hooks.toast("已登出，這台裝置的資料還在");
+});
 </script>
 </body>
 </html>
