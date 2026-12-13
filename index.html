@@ -240,9 +240,10 @@
   @media (prefers-color-scheme: dark){ .copy-btn{color:#4fe3c1} }
   .cat{cursor:pointer}
   .cat .chev{color:var(--muted); font-size:22px; font-weight:800; margin-left:2px}
-  .back-btn{display:inline-flex;align-items:center;gap:4px;font-weight:850;color:#00897b;
-    min-height:44px;padding:0 8px 0 0;font-size:15px}
-  @media (prefers-color-scheme: dark){ .back-btn{color:#4fe3c1} }
+  .back-btn{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:#fff;
+    background:#1e6b4f;min-height:50px;padding:0 20px;font-size:16.5px;border-radius:99px;
+    margin:2px 0 14px;box-shadow:0 8px 22px rgba(30,107,79,.35)}
+  .back-btn:active{transform:scale(.97)}
   .detail-hero{padding:20px; margin-bottom:6px}
   .detail-top{display:flex;align-items:center;gap:13px}
   .detail-top h2{font-size:24px;margin:0}
@@ -269,10 +270,6 @@
     <button class="icon-btn" id="settingsBtn" aria-label="預算設定"></button>
   </header>
 
-  <div class="tip" id="homeTip" hidden>
-    <div>想把記帳本放到 iPhone 主畫面：用 <b>Safari</b> 開啟這一頁，點下方<b>分享</b>按鈕，再選<b>「加入主畫面」</b>，之後點圖示就會像 App 一樣全螢幕開啟。</div>
-    <button class="x" id="tipClose" aria-label="關閉提示">✕</button>
-  </div>
 
   <nav class="month-nav" aria-label="切換月份">
     <button class="nav-btn" id="prevMonth" aria-label="上一個月">‹</button>
@@ -676,8 +673,6 @@ function render(){
   var d=new Date();
   $("todayLine").textContent = d.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"});
   $("monthLabel").textContent = viewY + " 年 " + viewM + " 月";
-  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone;
-  $("homeTip").hidden = !!standalone || state.settings.hideHomeTip;
   var allocHint=$("allocHint");
   if(allocHint){
     var allocated=state.categories.reduce(function(a,c){return a+catLimit(c.id);},0);
@@ -1224,9 +1219,6 @@ $("backupBtn").addEventListener("click", function(){
   setTimeout(function(){
     document.getElementById("backupSection").scrollIntoView({behavior:"smooth"});
   }, 60);
-});
-$("tipClose").addEventListener("click", function(){
-  state.settings.hideHomeTip=true; save(); render();
 });
 
 render();
