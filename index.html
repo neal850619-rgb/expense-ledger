@@ -67,16 +67,16 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
     font-size:13.5px; font-weight:700; color:var(--muted)}
 
   /* hero (home) + budget summary share the hero surface */
-  .hero,.budget-summary{background:var(--hero); color:var(--hero-ink); border:1px solid var(--line);
+  .hero{background:var(--hero); color:var(--hero-ink); border:1px solid var(--line);
     border-radius:26px; box-shadow:var(--shadow); position:relative; overflow:hidden}
-  .hero{padding:22px 20px 18px}
+  .hero{padding:18px 20px 15px; margin-bottom:18px}
   .hero::after{content:""; position:absolute; right:-46px; top:-46px; width:170px; height:170px;
     border-radius:50%; background:rgba(124,242,200,.12)}
   .hero::before{content:""; position:absolute; right:38px; bottom:-70px; width:130px; height:130px;
     border-radius:50%; background:rgba(80,140,255,.14)}
   .hero>*{position:relative; z-index:1}
-  .hero .k,.budget-summary .k{font-size:13.5px; color:var(--hero-muted); font-weight:700; letter-spacing:.06em}
-  .hero .remain{font-size:clamp(36px,10vw,48px); font-weight:900; line-height:1.12; margin:4px 0 2px;
+  .hero .k{font-size:13.5px; color:var(--hero-muted); font-weight:700; letter-spacing:.06em}
+  .hero .remain{font-size:clamp(32px,9vw,42px); font-weight:900; line-height:1.12; margin:4px 0 2px;
     font-variant-numeric:tabular-nums; word-break:break-all}
   .hero .remain.over{color:var(--danger)}
   .hero .sub{font-size:14px; color:var(--hero-muted)}
@@ -94,13 +94,43 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
     font-variant-numeric:tabular-nums; white-space:nowrap}
   .hero .cta{margin-top:16px; width:100%; background:var(--accent); color:var(--accent-ink);
     font-weight:850; font-size:16px; border-radius:16px; padding:13px}
-  .budget-summary{padding:18px 20px 14px; margin-bottom:18px}
-  .budget-summary .big{font-size:clamp(20px,5.6vw,24px); font-weight:900; margin-top:5px;
-    font-variant-numeric:tabular-nums; white-space:nowrap}
-  .budget-summary .big b,.budget-summary .small b{color:var(--hero-num)}
-  .budget-summary .small{font-size:15px; color:var(--hero-muted); margin-top:3px; font-variant-numeric:tabular-nums}
-  .budget-summary .bar{margin:14px 0 7px}
-  .budget-summary .pct{display:flex; justify-content:space-between; font-size:12.5px; color:var(--hero-muted)}
+
+  /* home: mascot + pace + quick add */
+  .mascot-card{display:flex; align-items:center; gap:14px; padding:16px 18px}
+  .mascot{flex:none; width:104px; height:104px}
+  .mascot svg{width:100%; height:100%}
+  .bubble{position:relative; flex:1; background:var(--card2); border:1px solid var(--line);
+    border-radius:18px; padding:13px 15px; font-size:15px; font-weight:700; line-height:1.6}
+  .bubble::before{content:""; position:absolute; left:-7px; top:50%; width:12px; height:12px;
+    background:var(--card2); border-left:1px solid var(--line); border-bottom:1px solid var(--line);
+    transform:translateY(-50%) rotate(45deg)}
+  .pace-card{padding:16px 18px; margin-top:12px}
+  .pace-title{font-weight:850; font-size:15px; margin-bottom:12px}
+  .pace-flex{display:flex; align-items:center; gap:18px}
+  .ring{position:relative; flex:none; width:124px; height:124px}
+  .ring svg{width:100%; height:100%; transform:rotate(-90deg)}
+  .ring .track-c{fill:none; stroke:var(--track); stroke-width:11}
+  .ring .prog-c{fill:none; stroke-width:11; stroke-linecap:round; transition:stroke-dashoffset .45s ease}
+  .ring-center{position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; gap:1px}
+  .ring-center .t{font-size:12px; color:var(--muted); font-weight:800}
+  .ring-center .v{font-size:19px; font-weight:900; font-variant-numeric:tabular-nums}
+  .pace-bars{flex:1; min-width:0}
+  .pace-row{display:flex; justify-content:space-between; font-size:13px; font-weight:750; margin-bottom:5px}
+  .pace-row span:last-child{font-variant-numeric:tabular-nums}
+  .pace-track{height:8px; border-radius:99px; background:var(--track); overflow:hidden; margin-bottom:12px}
+  .pace-track>i{display:block; height:100%; border-radius:99px; transition:width .45s ease}
+  .pace-chip{display:inline-block; background:var(--accent); color:var(--accent-ink);
+    font-size:13px; font-weight:850; border-radius:99px; padding:5px 13px}
+  .pace-chip.warn{background:#ffb020; color:#4a3200}
+  .pace-chip.over{background:var(--danger); color:#fff}
+  .pace-sub{font-size:12.5px; color:var(--muted); margin-top:9px; font-variant-numeric:tabular-nums}
+  .quick-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:520px}
+  .quick{display:flex; flex-direction:column; align-items:center; gap:7px;
+    font-size:13px; font-weight:800; color:var(--muted); padding:4px 0}
+  .quick .tile{width:60px; height:60px; border-radius:50%}
+  .quick .tile svg{width:28px; height:28px}
+  .quick:active .tile{transform:scale(.94)}
 
   /* onboarding + suggestion chips */
   .steps{display:grid; gap:10px; margin-bottom:14px}
@@ -326,7 +356,7 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
     .cat-amounts .left{width:auto;margin-left:auto;text-align:right;font-size:13px}
     .track{height:10px;margin-top:0}
     .cat-foot{display:flex}
-    .hero{padding:30px 32px 24px}
+    .hero{padding:22px 28px 18px}
     .sheet{max-width:560px}
     .toast{bottom:34px}
     .foot{padding-bottom:10px}
@@ -348,12 +378,12 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
   </nav>
 
   <div class="view" id="homeView" hidden>
-    <div class="hero" id="hero"></div>
+    <div id="homeArea"></div>
     <div id="onboarding"></div>
   </div>
 
   <div class="view" id="budgetView">
-    <div class="budget-summary" id="budgetSummary"></div>
+    <div class="hero" id="hero"></div>
     <section aria-labelledby="catTitle" style="margin-top:6px">
       <div class="sec-head">
         <h2 id="catTitle">預算分配表</h2>
@@ -525,7 +555,7 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
   <div class="sheet">
     <div class="grab"></div>
     <h3 id="setTitle">預算設定</h3>
-    <p class="sub" id="setSub">設定這個月的總預算，首頁就會告訴你這個月還能花多少。</p>
+    <p class="sub" id="setSub">設定這個月的總預算，預算頁就會告訴你這個月還能花多少。</p>
     <div class="field">
       <label for="setBudget" id="setBudgetLabel">這個月的總預算</label>
       <input class="amount-input" id="setBudget" type="number" inputmode="decimal" min="0" step="any" placeholder="例如：30000" />
@@ -806,7 +836,7 @@ function render(){
   var allocated=state.categories.reduce(function(a,c){return a+catLimit(c.id);},0);
   $("allocHint").textContent = "只顯示"+viewM+"月"
     + (monthBudget()>0 ? " · 已分配 "+fmt(allocated)+"／"+fmt(monthBudget()) : "");
-  renderTabs(); renderHero(); renderOnboarding(); renderCategories(); renderDetail(); renderDist(); renderRecords();
+  renderTabs(); renderHome(); renderHero(); renderOnboarding(); renderCategories(); renderDetail(); renderDist(); renderRecords();
 }
 
 function showTab(tab){
@@ -825,6 +855,132 @@ function renderTabs(){
     el.classList.toggle("on", el.getAttribute("data-tab")===activeTab);
   });
 }
+
+/* Home: mascot message + pace ring/bars, quick-add shortcuts, recent
+   records. Everything derives from the viewed month's real data. */
+function mascotSvg(mood){
+  var eyes = mood==="sleepy"
+    ? '<path d="M38 58q5 4 10 0M72 58q5 4 10 0" stroke="#3a2b52" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="43" cy="57" r="4.2" fill="#3a2b52"/><circle cx="77" cy="57" r="4.2" fill="#3a2b52"/>';
+  var mouth = mood==="happy" ? '<path d="M52 68q8 8 16 0" stroke="#3a2b52" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    : mood==="worried" ? '<path d="M53 72q7-5 14 0" stroke="#3a2b52" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="60" cy="70" r="3.4" fill="#3a2b52"/>';
+  var brows = mood==="worried"
+    ? '<path d="M36 46l12 4M84 46l-12 4" stroke="#3a2b52" stroke-width="3" stroke-linecap="round"/>' : "";
+  return '<svg viewBox="0 0 120 120" aria-hidden="true">'
+    + '<defs><radialGradient id="taroBody" cx="38%" cy="30%" r="85%">'
+    + '<stop offset="0%" stop-color="#cdbcf2"/><stop offset="60%" stop-color="#a98fe0"/>'
+    + '<stop offset="100%" stop-color="#8b6fd1"/></radialGradient></defs>'
+    + '<ellipse cx="60" cy="108" rx="34" ry="6" fill="rgba(0,0,0,.18)"/>'
+    + '<path d="M60 14c26 0 44 26 44 56 0 24-18 38-44 38S16 94 16 70c0-30 18-56 44-56z" fill="url(#taroBody)"/>'
+    + '<path d="M60 16c-2-8-9-12-17-12 1 8 7 13 17 12zm0 0c2-8 9-12 17-12-1 8-7 13-17 12z" fill="#7cf2c8"/>'
+    + '<circle cx="34" cy="68" r="6" fill="#f2a7c3" opacity=".75"/><circle cx="86" cy="68" r="6" fill="#f2a7c3" opacity=".75"/>'
+    + brows + eyes + mouth
+    + '<ellipse cx="42" cy="104" rx="10" ry="6" fill="#8b6fd1"/><ellipse cx="78" cy="104" rx="10" ry="6" fill="#8b6fd1"/>'
+    + '</svg>';
+}
+
+function renderHome(){
+  var exps=monthExpenses();
+  var spent=exps.reduce(function(a,e){return a+e.amount;},0);
+  var budget=monthBudget(), remain=budget-spent;
+  var isCurrent=(viewY===now.getFullYear() && viewM===now.getMonth()+1);
+  var daysInMonth=new Date(viewY,viewM,0).getDate();
+  var elapsed=isCurrent ? now.getDate()
+    : (new Date(viewY,viewM-1,1) < new Date(now.getFullYear(),now.getMonth(),1) ? daysInMonth : 0);
+  var daysLeft=isCurrent ? daysInMonth-now.getDate()+1 : 0;
+  var todayList=state.expenses.filter(function(e){return e.date===todayStr();});
+  var todaySpent=todayList.reduce(function(a,e){return a+e.amount;},0);
+  var perDay=(isCurrent && remain>0) ? remain/Math.max(1,daysLeft) : 0;
+  var monthPct=Math.round(elapsed/daysInMonth*100);
+  var spentPct=budget>0 ? Math.round(spent/budget*100) : 0;
+
+  /* Mascot mood + line, most specific situation first. */
+  var mood="happy", line="";
+  var settled=null;
+  todayList.forEach(function(e){
+    var c=catById(e.categoryId);
+    if(c && catLimit(c.id)>0 && catUsed(c.id)===catLimit(c.id)) settled=c;
+  });
+  if(state.categories.length===0){
+    mood="neutral"; line="先建立你的費別，我就能陪你一起記帳了。";
+  }else if(budget<=0){
+    mood="neutral"; line="先設定"+monthLabelText()+"的總預算，我就能幫你盯著花費節奏。";
+  }else if(spent>budget){
+    mood="worried"; line=monthLabelText()+"已經超出預算 "+fmt(spent-budget)+" 了，接下來省一點，我們慢慢追回來。";
+  }else if(isCurrent && todayList.length===0){
+    mood="sleepy"; line="今天還沒記帳喔，花了什麼跟我說一聲，我幫你記下來。";
+  }else if(isCurrent && settled){
+    line="今天花了 "+fmt(todaySpent)+"，"+settled.name+"剛好繳清了，超棒！";
+  }else if(spentPct<=monthPct-10){
+    line=(isCurrent ? "今天花了 "+fmt(todaySpent)+"。" : "")
+      + monthLabelText()+"預算只花了 "+spentPct+"%，節奏領先，穩穩的。";
+  }else if(spentPct<=monthPct+10){
+    line=(isCurrent ? "今天花了 "+fmt(todaySpent)+"。" : "")
+      + "花費和時間差不多同步，節奏剛剛好。";
+  }else{
+    mood="worried";
+    line="花得比時間快了一點（預算已花 "+spentPct+"%），接下來每天控制在 "
+      + fmt(Math.max(0,perDay)) + " 以內就追得回來。";
+  }
+
+  /* Pace ring: today vs daily allowance (current month), else month use. */
+  var ringLabel=isCurrent ? "今日" : monthLabelText()+"已花";
+  var ringValue=isCurrent ? todaySpent : spent;
+  var ringRatio=isCurrent ? (perDay>0 ? todaySpent/perDay : (todaySpent>0?1:0))
+                          : (budget>0 ? spent/budget : 0);
+  var ringColor=ringRatio>1.5 ? "var(--danger)" : ringRatio>1 ? "#ffb020" : "var(--accent)";
+  var circ=2*Math.PI*52;
+  var chip=budget<=0 ? "" : spent>budget ? '<span class="pace-chip over">已超出預算</span>'
+    : spentPct<=monthPct-10 ? '<span class="pace-chip">領先進度，穩穩的</span>'
+    : spentPct<=monthPct+10 ? '<span class="pace-chip">節奏剛剛好</span>'
+    : '<span class="pace-chip warn">花得有點快</span>';
+  var paceSub=budget<=0 ? "設定總預算後這裡會顯示節奏"
+    : isCurrent ? "接下來每天可花 "+fmt(Math.max(0,perDay))+" · 還能花 "+fmt(Math.max(0,remain))
+    : "已花 "+fmt(spent)+" · 還剩 "+fmt(Math.max(0,remain));
+
+  var quick=state.categories.slice(0,4).map(function(c){
+    return '<button class="quick" data-quick-cat="'+esc(c.id)+'">'
+      + '<span class="tile" style="--cat:'+c.color+'">'+iconSvg(c.icon)+'</span>'
+      + esc(c.name)+'</button>';
+  }).join("");
+  var recent=exps.slice().sort(function(a,b){
+    return b.date.localeCompare(a.date) || (b.createdAt-a.createdAt); }).slice(0,3);
+
+  $("homeArea").innerHTML =
+    '<div class="card mascot-card"><div class="mascot">'+mascotSvg(mood)+'</div>'
+    + '<div class="bubble">'+esc(line)+'</div></div>'
+    + '<div class="card pace-card"><div class="pace-title">'+(isCurrent?"今日節奏":monthLabelText()+"節奏")+'</div>'
+    + '<div class="pace-flex"><div class="ring"><svg viewBox="0 0 124 124">'
+    + '<circle class="track-c" cx="62" cy="62" r="52"/>'
+    + '<circle class="prog-c" cx="62" cy="62" r="52" stroke="'+ringColor+'" '
+    + 'stroke-dasharray="'+circ+'" stroke-dashoffset="'+(circ*(1-Math.min(1,ringRatio)))+'"/></svg>'
+    + '<div class="ring-center"><span class="t">'+ringLabel+'</span>'
+    + '<span class="v">'+fmt(ringValue)+'</span></div></div>'
+    + '<div class="pace-bars">'
+    + '<div class="pace-row"><span>月份已過</span><span>'+monthPct+'%</span></div>'
+    + '<div class="pace-track"><i style="width:'+monthPct+'%;background:var(--muted)"></i></div>'
+    + '<div class="pace-row"><span>預算已花</span><span>'+spentPct+'%</span></div>'
+    + '<div class="pace-track"><i style="width:'+Math.min(100,spentPct)+'%;background:var(--accent)"></i></div>'
+    + chip + '<div class="pace-sub">'+paceSub+'</div>'
+    + '</div></div></div>'
+    + (quick ? '<section><div class="sec-head"><h2>快速記一筆</h2></div>'
+        + '<div class="quick-grid">'+quick+'</div></section>' : "")
+    + '<section><div class="sec-head"><h2>最近紀錄</h2></div><div id="recentArea"></div></section>';
+
+  $("homeArea").querySelectorAll("[data-quick-cat]").forEach(function(el){
+    el.addEventListener("click", function(){ openExpForm(null, el.getAttribute("data-quick-cat")); });
+  });
+  var recentArea=$("recentArea");
+  if(recent.length===0){
+    recentArea.innerHTML='<div class="card empty dashed">這個月還沒有紀錄，點上面快速記一筆吧</div>';
+  }else{
+    recentArea.innerHTML='<div class="card exp-list">'
+      + recent.map(function(e){ return expRowHtml(e, catOfExpense(e)); }).join("") + '</div>';
+    bindExpRows(recentArea);
+  }
+}
+
 function renderHero(){
   var exps = monthExpenses();
   var spent = exps.reduce(function(a,e){return a+e.amount;},0);
@@ -878,7 +1034,7 @@ function renderOnboarding(){
       + (done?"":'<button class="go" id="'+btnId+'">'+btnText+' ›</button>') + '</div>';
   }
   $("onboarding").innerHTML = '<section><div class="sec-head"><h2>開始使用</h2><span class="hint">三步就能記帳</span></div><div class="steps">'
-    + step(1,"var(--accent)","設定這個月的總預算","例如 30,000，首頁會算這個月還能花多少",!needBudget,"obBudget","去設定")
+    + step(1,"var(--accent)","設定這個月的總預算","例如 30,000，預算頁會算這個月還能花多少",!needBudget,"obBudget","去設定")
     + step(2,"var(--teal)","建立你的費別","餐飲、交通、電話通訊、銀行金融…每個都能設本月分配",!needCat,"obCat","去建立")
     + step(3,"#5b8cff","記下第一筆支出","點下方工具欄中間的「記一筆」，每天花多少都記下來",!needExp,"obExp","記一筆")
     + '</div></section>';
@@ -892,22 +1048,6 @@ function catUsed(id){ return monthExpenses().filter(function(e){return e.categor
 
 function renderCategories(){
   var area=$("catArea");
-  var spentAll=monthExpenses().reduce(function(a,e){return a+e.amount;},0);
-  var budgetAll=monthBudget();
-  if(budgetAll>0){
-    var remainAll=budgetAll-spentAll, usedPct=Math.round(spentAll/budgetAll*100);
-    var barCls=spentAll>budgetAll ? "over" : (spentAll/budgetAll>=0.8 ? "warn" : "");
-    $("budgetSummary").innerHTML = '<div class="k">總預算摘要</div>'
-      + '<div class="big">已花 <b>'+fmt(spentAll)+'</b> ／ '+fmt(budgetAll)+'</div>'
-      + '<div class="small">'+(remainAll>=0?"還能花":"已超出")+' <b>'+fmt(Math.abs(remainAll))+'</b></div>'
-      + '<div class="bar"><i class="'+barCls+'" style="width:'+Math.min(100,spentAll/budgetAll*100)+'%"></i></div>'
-      + '<div class="pct"><span>已使用 '+usedPct+'%</span>'
-      + (remainAll>=0 ? '<span>剩餘 '+(100-usedPct)+'%</span>' : "") + '</div>';
-  }else{
-    $("budgetSummary").innerHTML = '<div class="k">總預算摘要</div>'
-      + '<div class="big">'+monthLabelText()+'已花 <b>'+fmt(spentAll)+'</b></div>'
-      + '<div class="small">還沒設定這個月的總預算</div>';
-  }
   if(state.categories.length===0){
     var chips = SUGGESTIONS.map(function(s,i){
       return '<button class="chip" data-suggest="'+i+'"><span class="dot" style="background:'+s.color+'">'+iconSvg(s.icon)+'</span>'+esc(s.name)+'</button>';
@@ -1020,6 +1160,26 @@ function renderDist(){
 /* Expense rows grouped by day, newest first. catOf(e) supplies the
    name/color/icon to show, so the category detail page and the stats
    records list share one renderer instead of duplicating markup. */
+function catOfExpense(e){
+  var c=catById(e.categoryId);
+  return c ? {name:c.name, color:c.color, icon:c.icon}
+           : {name:"未分類", color:"#9AA5A0", icon:"star"};
+}
+function expRowHtml(e, c){
+  return '<button class="exp" data-exp="'+esc(e.id)+'">'
+    + '<span class="tile small" style="--cat:'+c.color+'">'+iconSvg(c.icon)+'</span>'
+    + '<span class="main"><span class="note">'+esc(e.note||c.name)+'</span>'
+    + '<span class="meta"><i style="background:'+c.color+'"></i>'+esc(c.name)+'</span></span>'
+    + '<span class="amt">−'+fmt(e.amount)+'</span></button>';
+}
+function bindExpRows(area){
+  area.querySelectorAll("[data-exp]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var e=state.expenses.find(function(x){return x.id===el.getAttribute("data-exp");});
+      if(e) openExpForm(e);
+    });
+  });
+}
 function renderExpenseGroups(area, list, catOf){
   if(list.length===0){
     area.innerHTML='<div class="card empty dashed">目前還沒有支出</div>';
@@ -1037,23 +1197,11 @@ function renderExpenseGroups(area, list, catOf){
     html+='<div class="day-head"><b>'+label+'</b><span>'+groups[date].length+' 筆</span>'
       + '<span class="total">小計 '+fmt(total)+'</span></div>';
     html+='<div class="card exp-list">';
-    groups[date].forEach(function(e){
-      var c=catOf(e);
-      html+='<button class="exp" data-exp="'+esc(e.id)+'">'
-        + '<span class="tile small" style="--cat:'+c.color+'">'+iconSvg(c.icon)+'</span>'
-        + '<span class="main"><span class="note">'+esc(e.note||c.name)+'</span>'
-        + '<span class="meta"><i style="background:'+c.color+'"></i>'+esc(c.name)+'</span></span>'
-        + '<span class="amt">−'+fmt(e.amount)+'</span></button>';
-    });
+    groups[date].forEach(function(e){ html+=expRowHtml(e, catOf(e)); });
     html+='</div>';
   });
   area.innerHTML=html;
-  area.querySelectorAll("[data-exp]").forEach(function(el){
-    el.addEventListener("click", function(){
-      var e=state.expenses.find(function(x){return x.id===el.getAttribute("data-exp");});
-      if(e) openExpForm(e);
-    });
-  });
+  bindExpRows(area);
 }
 
 function renderRecords(){
@@ -1062,11 +1210,7 @@ function renderRecords(){
   var total=list.reduce(function(a,e){return a+e.amount;},0);
   $("recordsTitle").textContent=viewM+"月花費紀錄";
   $("recordsCount").textContent=list.length ? "共 "+list.length+" 筆 · "+fmt(total) : "";
-  renderExpenseGroups($("recordsArea"), list, function(e){
-    var c=catById(e.categoryId);
-    return c ? {name:c.name, color:c.color, icon:c.icon}
-             : {name:"未分類", color:"#9AA5A0", icon:"star"};
-  });
+  renderExpenseGroups($("recordsArea"), list, catOfExpense);
 }
 
 function renderDetail(){
@@ -1123,13 +1267,14 @@ $("confirmNo").addEventListener("click", function(){ closeSheet("confirmOverlay"
 
 /* expense form */
 var editingExpId=null, expCatId=null;
-function openExpForm(exp){
+function openExpForm(exp, presetCatId){
   if(state.categories.length===0){
     toast("先建立一個費別，才能記支出");
     openCatForm(null); return;
   }
   editingExpId = exp ? exp.id : null;
-  expCatId = exp ? exp.categoryId : (detailCatId && detailCatId!=="none" ? detailCatId : state.categories[0].id);
+  expCatId = exp ? exp.categoryId
+    : (presetCatId || (detailCatId && detailCatId!=="none" ? detailCatId : state.categories[0].id));
   if(!catById(expCatId)) expCatId=state.categories[0].id;
   $("expFormTitle").textContent = exp ? "編輯支出" : "記一筆支出";
   $("expCur").textContent = SYMBOLS[state.settings.currency] || state.settings.currency;
