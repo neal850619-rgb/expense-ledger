@@ -251,10 +251,10 @@
   .detail-top{display:flex;align-items:center;gap:13px}
   .detail-top h2{font-size:24px;margin:0}
   .detail-top .sub{color:var(--muted);font-size:13px;margin-top:3px}
-  .detail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0 12px}
-  .detail-stats>div{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:11px 12px}
+  .detail-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0 12px}
+  .detail-stats>div{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:11px 10px;min-width:0}
   .detail-stats .t{font-size:12px;color:var(--muted);font-weight:800}
-  .detail-stats .v{font-size:clamp(14px,4.3vw,17px);font-weight:900;margin-top:3px;white-space:nowrap}
+  .detail-stats .v{font-size:clamp(13px,3.9vw,16px);font-weight:900;margin-top:3px;white-space:nowrap}
   .detail-edit{color:var(--accent);font-weight:850;min-height:40px;padding:0 2px}
   .empty.dashed{border:1.5px dashed var(--line);background:transparent;box-shadow:none}
   .settings-actions{display:grid;gap:10px;margin-top:14px}
