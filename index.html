@@ -191,6 +191,9 @@
   .field textarea{min-height:120px; resize:vertical; font-size:13px; word-break:break-all}
   .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
   .amount-input{font-size:30px !important; font-weight:900; text-align:center; padding:16px !important; font-variant-numeric:tabular-nums}
+  .amount-wrap{position:relative}
+  .amount-wrap .cur{position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:15px; font-weight:800; pointer-events:none}
+  .amount-wrap .amount-input{padding-left:64px !important; padding-right:64px !important}
   .pick-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(74px,1fr)); gap:9px}
   .pick{border:2px solid var(--line); border-radius:16px; padding:10px 4px 8px; display:flex; flex-direction:column;
     align-items:center; gap:6px; font-size:12.5px; font-weight:750; background:var(--card); min-height:74px}
@@ -455,7 +458,7 @@
     <p class="sub">金額、費別填好就能存，備註可寫店家或項目。</p>
     <div class="field">
       <label for="expAmount">金額</label>
-      <input class="amount-input" id="expAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" />
+      <div class="amount-wrap"><span class="cur" id="expCur">NT$</span><input class="amount-input" id="expAmount" type="number" inputmode="decimal" min="0" step="any" /></div>
     </div>
     <div class="field">
       <label>費別</label>
@@ -1086,6 +1089,7 @@ function openExpForm(exp){
   expCatId = exp ? exp.categoryId : (detailCatId && detailCatId!=="none" ? detailCatId : state.categories[0].id);
   if(!catById(expCatId)) expCatId=state.categories[0].id;
   $("expFormTitle").textContent = exp ? "編輯支出" : "記一筆支出";
+  $("expCur").textContent = SYMBOLS[state.settings.currency] || state.settings.currency;
   $("expAmount").value = exp ? exp.amount : "";
   $("expNote").value = exp ? (exp.note||"") : "";
   $("expDate").value = exp ? exp.date :
