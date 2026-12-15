@@ -384,6 +384,10 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
       <div class="sec-head"><h2 id="distTitle">本月花費分布</h2><span class="hint">只算這個月</span></div>
       <div class="card dist" id="distArea"></div>
     </section>
+    <section aria-labelledby="recordsTitle">
+      <div class="sec-head"><h2 id="recordsTitle">本月花費紀錄</h2><span class="hint" id="recordsCount"></span></div>
+      <div id="recordsArea"></div>
+    </section>
   </div>
 
   <div class="view" id="settingsView" hidden>
@@ -802,7 +806,7 @@ function render(){
   var allocated=state.categories.reduce(function(a,c){return a+catLimit(c.id);},0);
   $("allocHint").textContent = "只顯示"+viewM+"月"
     + (monthBudget()>0 ? " · 已分配 "+fmt(allocated)+"／"+fmt(monthBudget()) : "");
-  renderTabs(); renderHero(); renderOnboarding(); renderCategories(); renderDetail(); renderDist();
+  renderTabs(); renderHero(); renderOnboarding(); renderCategories(); renderDetail(); renderDist(); renderRecords();
 }
 
 function showTab(tab){
@@ -1013,6 +1017,58 @@ function renderDist(){
   $("distArea").innerHTML='<div class="stack">'+stack+'</div><div class="legend">'+legend+'</div>';
 }
 
+/* Expense rows grouped by day, newest first. catOf(e) supplies the
+   name/color/icon to show, so the category detail page and the stats
+   records list share one renderer instead of duplicating markup. */
+function renderExpenseGroups(area, list, catOf){
+  if(list.length===0){
+    area.innerHTML='<div class="card empty dashed">目前還沒有支出</div>';
+    return;
+  }
+  var groups={}, order=[];
+  list.forEach(function(e){ if(!groups[e.date]){groups[e.date]=[];order.push(e.date);} groups[e.date].push(e); });
+  var html="";
+  order.forEach(function(date){
+    var parts=date.split("-").map(Number);
+    var d=new Date(parts[0],parts[1]-1,parts[2]);
+    var label=d.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
+    if(date===todayStr()) label+=" · 今天";
+    var total=groups[date].reduce(function(a,e){return a+e.amount;},0);
+    html+='<div class="day-head"><b>'+label+'</b><span>'+groups[date].length+' 筆</span>'
+      + '<span class="total">小計 '+fmt(total)+'</span></div>';
+    html+='<div class="card exp-list">';
+    groups[date].forEach(function(e){
+      var c=catOf(e);
+      html+='<button class="exp" data-exp="'+esc(e.id)+'">'
+        + '<span class="tile small" style="--cat:'+c.color+'">'+iconSvg(c.icon)+'</span>'
+        + '<span class="main"><span class="note">'+esc(e.note||c.name)+'</span>'
+        + '<span class="meta"><i style="background:'+c.color+'"></i>'+esc(c.name)+'</span></span>'
+        + '<span class="amt">−'+fmt(e.amount)+'</span></button>';
+    });
+    html+='</div>';
+  });
+  area.innerHTML=html;
+  area.querySelectorAll("[data-exp]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var e=state.expenses.find(function(x){return x.id===el.getAttribute("data-exp");});
+      if(e) openExpForm(e);
+    });
+  });
+}
+
+function renderRecords(){
+  var list=monthExpenses().slice().sort(function(a,b){
+    return b.date.localeCompare(a.date) || (b.createdAt-a.createdAt); });
+  var total=list.reduce(function(a,e){return a+e.amount;},0);
+  $("recordsTitle").textContent=viewM+"月花費紀錄";
+  $("recordsCount").textContent=list.length ? "共 "+list.length+" 筆 · "+fmt(total) : "";
+  renderExpenseGroups($("recordsArea"), list, function(e){
+    var c=catById(e.categoryId);
+    return c ? {name:c.name, color:c.color, icon:c.icon}
+             : {name:"未分類", color:"#9AA5A0", icon:"star"};
+  });
+}
+
 function renderDetail(){
   if(!detailCatId) return;
   var isNone = detailCatId==="none";
@@ -1042,37 +1098,8 @@ function renderDetail(){
   if(de) de.addEventListener("click", function(){ openCatForm(c); });
   $("expTitle").textContent=monthLabelText()+"・"+name+"的支出";
   $("expCount").textContent=list.length?("共 "+list.length+" 筆 · "+fmt(used)):"";
-  var area=$("expArea");
-  if(list.length===0){
-    area.innerHTML='<div class="card empty dashed">目前還沒有支出</div>';
-    return;
-  }
-  var groups={}, order=[];
-  list.forEach(function(e){ if(!groups[e.date]){groups[e.date]=[];order.push(e.date);} groups[e.date].push(e); });
-  var html="";
-  order.forEach(function(date){
-    var parts=date.split("-").map(Number);
-    var d=new Date(parts[0],parts[1]-1,parts[2]);
-    var label=d.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
-    if(date===todayStr()) label+=" · 今天";
-    var total=groups[date].reduce(function(a,e){return a+e.amount;},0);
-    html+='<div class="day-head"><b>'+label+'</b><span>'+groups[date].length+' 筆</span><span class="total">'+fmt(total)+'</span></div>';
-    html+='<div class="card exp-list">';
-    groups[date].forEach(function(e){
-      html+='<button class="exp" data-exp="'+esc(e.id)+'">'
-        + '<span class="tile small" style="--cat:'+color+'">'+iconSvg(icon)+'</span>'
-        + '<span class="main"><span class="note">'+esc(e.note||name)+'</span>'
-        + '<span class="meta"><i style="background:'+color+'"></i>'+esc(name)+'</span></span>'
-        + '<span class="amt">−'+fmt(e.amount)+'</span></button>';
-    });
-    html+='</div>';
-  });
-  area.innerHTML=html;
-  area.querySelectorAll("[data-exp]").forEach(function(el){
-    el.addEventListener("click", function(){
-      var e=state.expenses.find(function(x){return x.id===el.getAttribute("data-exp");});
-      if(e) openExpForm(e);
-    });
+  renderExpenseGroups($("expArea"), list, function(){
+    return {name:name, color:color, icon:icon};
   });
 }
 
