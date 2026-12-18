@@ -92,6 +92,26 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
   .hero-stats .t{font-size:12px; color:var(--hero-muted); font-weight:700}
   .hero-stats .v{font-size:clamp(14.5px,4.4vw,17px); font-weight:850; margin-top:3px;
     font-variant-numeric:tabular-nums; white-space:nowrap}
+  .savebox{display:flex; align-items:center; gap:11px; margin-top:12px; padding:11px 13px;
+    border-radius:16px; background:rgba(168,140,255,.14); border:1px solid rgba(168,140,255,.38)}
+  .savebox .pig{font-size:22px}
+  .savebox .main{flex:1; min-width:0}
+  .savebox .t{font-weight:850; font-size:14.5px}
+  .savebox .s{font-size:12.5px; color:var(--hero-muted); font-variant-numeric:tabular-nums}
+  .savebox .amt{font-weight:900; color:#c4a8ff; font-variant-numeric:tabular-nums}
+  .savebox button{background:rgba(168,140,255,.25); color:var(--hero-ink); font-weight:800;
+    font-size:12.5px; border-radius:99px; padding:7px 12px; white-space:nowrap}
+  .seg{display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--card2);
+    border:1px solid var(--line); border-radius:14px; padding:4px; margin-bottom:12px}
+  .seg button{padding:9px; border-radius:11px; font-weight:850; color:var(--muted); font-size:15px}
+  .seg button.on{background:var(--accent); color:var(--accent-ink)}
+  .seg button.on.saved{background:#a88cff; color:#241047}
+  .vs{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:12px}
+  .vs>div{background:var(--card2); border:1px solid var(--line); border-radius:15px; padding:11px}
+  .vs .t{font-size:12px; color:var(--muted); font-weight:750}
+  .vs .v{font-size:16.5px; font-weight:900; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .inc{color:#12b981} html[data-theme="dark"] .inc{color:#7cf2c8}
+  .saved-amt{color:#8b6fd1} html[data-theme="dark"] .saved-amt{color:#c4a8ff}
   .hero .cta{margin-top:16px; width:100%; background:var(--accent); color:var(--accent-ink);
     font-weight:850; font-size:16px; border-radius:16px; padding:13px}
 
@@ -411,11 +431,11 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
 
   <div class="view" id="statsView" hidden>
     <section id="distSection" aria-labelledby="distTitle" style="margin-top:6px">
-      <div class="sec-head"><h2 id="distTitle">本月花費分布</h2><span class="hint">只算這個月</span></div>
+      <div class="sec-head"><h2 id="distTitle">本月收支分布</h2><span class="hint">只算這個月</span></div>
       <div class="card dist" id="distArea"></div>
     </section>
     <section aria-labelledby="recordsTitle">
-      <div class="sec-head"><h2 id="recordsTitle">本月花費紀錄</h2><span class="hint" id="recordsCount"></span></div>
+      <div class="sec-head"><h2 id="recordsTitle">本月收支紀錄</h2><span class="hint" id="recordsCount"></span></div>
       <div id="recordsArea"></div>
     </section>
   </div>
@@ -490,14 +510,22 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
 <div class="overlay" id="expOverlay" role="dialog" aria-modal="true" aria-labelledby="expFormTitle">
   <div class="sheet">
     <div class="grab"></div>
-    <h3 id="expFormTitle">記一筆支出</h3>
-    <p class="sub">金額、費別填好就能存，備註可寫店家或項目。</p>
+    <h3 id="expFormTitle">記一筆</h3>
+    <p class="sub" id="expFormSub">金額、費別填好就能存，備註可寫店家或項目。</p>
+    <div class="seg" id="typeSeg">
+      <button type="button" data-type="expense">支出</button>
+      <button type="button" data-type="income">收入</button>
+    </div>
+    <div class="seg" id="kindSeg" hidden>
+      <button type="button" data-kind="spendable">💸 可花</button>
+      <button type="button" data-kind="saved">🐷 存起來</button>
+    </div>
     <div class="field">
       <label for="expAmount">金額</label>
       <div class="amount-wrap"><span class="cur" id="expCur">NT$</span><input class="amount-input" id="expAmount" type="number" inputmode="decimal" min="0" step="any" /></div>
     </div>
     <div class="field">
-      <label>費別</label>
+      <label id="expCatLabel">費別</label>
       <div class="pick-grid" id="expCatPick"></div>
     </div>
     <div class="field">
@@ -509,9 +537,9 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
       <input id="expDate" type="date" />
     </div>
     <div class="sheet-actions">
-      <button class="btn primary" id="expSave">儲存支出</button>
+      <button class="btn primary" id="expSave">儲存</button>
       <button class="btn" id="expCancel">取消</button>
-      <button class="btn danger" id="expDelete" hidden>刪除這筆支出</button>
+      <button class="btn danger" id="expDelete" hidden>刪除這筆</button>
     </div>
   </div>
 </div>
@@ -647,6 +675,12 @@ var ICONS = {
   shield:  ["保險", '<path d="M12 3l7.5 2.8v5.7c0 4.8-3.2 8-7.5 9.5-4.3-1.5-7.5-4.7-7.5-9.5V5.8z"/><path d="M9 11.8l2.2 2.2L15.5 9.7"/>'],
   star:    ["其他", '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>']
 };
+var INCOME_CATS={
+  salary:{name:"薪水", icon:"bank", color:"#12b981"},
+  bonus:{name:"獎金", icon:"gift", color:"#f2a7c3"},
+  side:{name:"副業", icon:"briefcase", color:"#5b8cff"},
+  other:{name:"其他收入", icon:"star", color:"#ffb020"}
+};
 function iconSvg(name){ var it = ICONS[name] || ICONS.star; return svg(it[1]); }
 
 var SUGGESTIONS = [
@@ -709,8 +743,12 @@ function normalize(data){
     s.expenses = data.expenses.filter(function(e){
       return e && Number(e.amount)>0 && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date||""));
     }).map(function(e){
+      var inc = e.type==="income";
       return { id:safeId(e.id), amount:Number(e.amount), date:String(e.date),
-        categoryId:(e.categoryId && idMap[String(e.categoryId)]) ? idMap[String(e.categoryId)] : null,
+        type:inc ? "income" : "expense",
+        incomeKind:inc && e.incomeKind==="saved" ? "saved" : "spendable",
+        incomeCat:inc && INCOME_CATS[e.incomeCat] ? e.incomeCat : "other",
+        categoryId:(!inc && e.categoryId && idMap[String(e.categoryId)]) ? idMap[String(e.categoryId)] : null,
         note:String(e.note||"").slice(0,60), createdAt:Number(e.createdAt)||Date.now() };
     });
   }
@@ -774,8 +812,15 @@ var viewY = now.getFullYear(), viewM = now.getMonth()+1;
 var activeTab = "budget", detailCatId = null;
 
 function monthKey(y,m){ return y+"-"+pad(m); }
-function monthExpenses(){ var k=monthKey(viewY,viewM);
+function isIncome(e){ return e.type==="income"; }
+function monthEntries(){ var k=monthKey(viewY,viewM);
   return state.expenses.filter(function(e){ return e.date.slice(0,7)===k; }); }
+function monthExpenses(){ return monthEntries().filter(function(e){ return !isIncome(e); }); }
+function sumAmt(list){ return list.reduce(function(a,e){return a+e.amount;},0); }
+function monthIncome(kind){ return sumAmt(monthEntries().filter(function(e){
+  return isIncome(e) && e.incomeKind===kind; })); }
+function savedTotal(){ return sumAmt(state.expenses.filter(function(e){
+  return isIncome(e) && e.incomeKind==="saved"; })); }
 function catById(id){ for(var i=0;i<state.categories.length;i++) if(state.categories[i].id===id) return state.categories[i]; return null; }
 function viewKey(){ return monthKey(viewY,viewM); }
 function monthAlloc(key){ return state.monthlyBudgets[key||viewKey()] || null; }
@@ -882,18 +927,19 @@ function mascotSvg(mood){
 
 function renderHome(){
   var exps=monthExpenses();
-  var spent=exps.reduce(function(a,e){return a+e.amount;},0);
-  var budget=monthBudget(), remain=budget-spent;
+  var spent=sumAmt(exps);
+  var budget=monthBudget(), spendable=monthIncome("spendable");
+  var total=budget+spendable, remain=total-spent;
   var isCurrent=(viewY===now.getFullYear() && viewM===now.getMonth()+1);
   var daysInMonth=new Date(viewY,viewM,0).getDate();
   var elapsed=isCurrent ? now.getDate()
     : (new Date(viewY,viewM-1,1) < new Date(now.getFullYear(),now.getMonth(),1) ? daysInMonth : 0);
   var daysLeft=isCurrent ? daysInMonth-now.getDate()+1 : 0;
-  var todayList=state.expenses.filter(function(e){return e.date===todayStr();});
-  var todaySpent=todayList.reduce(function(a,e){return a+e.amount;},0);
+  var todayList=state.expenses.filter(function(e){return e.date===todayStr() && !isIncome(e);});
+  var todaySpent=sumAmt(todayList);
   var perDay=(isCurrent && remain>0) ? remain/Math.max(1,daysLeft) : 0;
   var monthPct=Math.round(elapsed/daysInMonth*100);
-  var spentPct=budget>0 ? Math.round(spent/budget*100) : 0;
+  var spentPct=total>0 ? Math.round(spent/total*100) : 0;
 
   /* Mascot mood + line, most specific situation first. */
   var mood="happy", line="";
@@ -906,8 +952,8 @@ function renderHome(){
     mood="neutral"; line="先建立你的費別，我就能陪你一起記帳了。";
   }else if(budget<=0){
     mood="neutral"; line="先設定"+monthLabelText()+"的總預算，我就能幫你盯著花費節奏。";
-  }else if(spent>budget){
-    mood="worried"; line=monthLabelText()+"已經超出預算 "+fmt(spent-budget)+" 了，接下來省一點，我們慢慢追回來。";
+  }else if(spent>total){
+    mood="worried"; line=monthLabelText()+"已經超出預算 "+fmt(spent-total)+" 了，接下來省一點，我們慢慢追回來。";
   }else if(isCurrent && todayList.length===0){
     mood="sleepy"; line="今天還沒記帳喔，花了什麼跟我說一聲，我幫你記下來。";
   }else if(isCurrent && settled){
@@ -928,10 +974,10 @@ function renderHome(){
   var ringLabel=isCurrent ? "今日" : monthLabelText()+"已花";
   var ringValue=isCurrent ? todaySpent : spent;
   var ringRatio=isCurrent ? (perDay>0 ? todaySpent/perDay : (todaySpent>0?1:0))
-                          : (budget>0 ? spent/budget : 0);
+                          : (total>0 ? spent/total : 0);
   var ringColor=ringRatio>1.5 ? "var(--danger)" : ringRatio>1 ? "#ffb020" : "var(--accent)";
   var circ=2*Math.PI*52;
-  var chip=budget<=0 ? "" : spent>budget ? '<span class="pace-chip over">已超出預算</span>'
+  var chip=total<=0 ? "" : spent>total ? '<span class="pace-chip over">已超出預算</span>'
     : spentPct<=monthPct-10 ? '<span class="pace-chip">領先進度，穩穩的</span>'
     : spentPct<=monthPct+10 ? '<span class="pace-chip">節奏剛剛好</span>'
     : '<span class="pace-chip warn">花得有點快</span>';
@@ -944,7 +990,7 @@ function renderHome(){
       + '<span class="tile" style="--cat:'+c.color+'">'+iconSvg(c.icon)+'</span>'
       + esc(c.name)+'</button>';
   }).join("");
-  var recent=exps.slice().sort(function(a,b){
+  var recent=monthEntries().slice().sort(function(a,b){
     return b.date.localeCompare(a.date) || (b.createdAt-a.createdAt); }).slice(0,3);
 
   $("homeArea").innerHTML =
@@ -983,26 +1029,29 @@ function renderHome(){
 
 function renderHero(){
   var exps = monthExpenses();
-  var spent = exps.reduce(function(a,e){return a+e.amount;},0);
+  var spent = sumAmt(exps);
   var budget = monthBudget();
+  var spendable = monthIncome("spendable"), saved = monthIncome("saved");
+  var total = budget + spendable;
   var isCurrent = (viewY===now.getFullYear() && viewM===now.getMonth()+1);
   var daysInMonth = new Date(viewY, viewM, 0).getDate();
   var elapsed = isCurrent ? now.getDate() : (new Date(viewY,viewM-1,1) < new Date(now.getFullYear(),now.getMonth(),1) ? daysInMonth : 1);
   var daysLeft = isCurrent ? (daysInMonth - now.getDate() + 1) : daysInMonth;
-  var todaySpent = state.expenses.filter(function(e){return e.date===todayStr();})
-    .reduce(function(a,e){return a+e.amount;},0);
+  var todaySpent = sumAmt(state.expenses.filter(function(e){
+    return e.date===todayStr() && !isIncome(e); }));
   var avg = spent / Math.max(1,elapsed);
   var html = "";
-  if(budget>0){
-    var remain = budget - spent;
-    var p = Math.min(100, spent/budget*100);
-    var cls = spent>budget ? "over" : (spent/budget>=0.8 ? "warn" : "");
+  if(total>0){
+    var remain = total - spent;
+    var p = Math.min(100, spent/total*100);
+    var cls = spent>total ? "over" : (spent/total>=0.8 ? "warn" : "");
     var perDay = remain>0 ? remain/Math.max(1,daysLeft) : 0;
     html += '<div class="k">'+monthLabelText()+(remain>=0?"還能花":"已超出預算")+'</div>'
       + '<div class="remain'+(remain<0?" over":"")+'">'+fmt(Math.abs(remain))+'</div>'
-      + '<div class="sub">已花 <b>'+fmt(spent)+'</b> ／ 總預算 <b>'+fmt(budget)+'</b></div>'
+      + '<div class="sub">已花 <b>'+fmt(spent)+'</b> ／ 總預算 <b>'+fmt(budget)+'</b>'
+      + (spendable>0 ? ' ＋ 可花收入 <b>'+fmt(spendable)+'</b>' : '') + '</div>'
       + '<div class="bar"><i class="'+cls+'" style="width:'+p+'%"></i></div>'
-      + '<div class="pct">已使用 '+Math.round(spent/budget*100)+'%</div>'
+      + '<div class="pct">已使用 '+Math.round(spent/total*100)+'%</div>'
       + '<div class="hero-stats">'
       + '<div><div class="t">今日花費</div><div class="v">'+fmt(todaySpent)+'</div></div>'
       + '<div><div class="t">每日平均</div><div class="v">'+fmt(avg)+'</div></div>'
@@ -1019,8 +1068,25 @@ function renderHero(){
       + '</div>'
       + '<button class="cta" id="heroSetBudget">設定這個月的預算</button>';
   }
+  if(savedTotal()>0){
+    html += '<div class="savebox"><span class="pig">🐷</span><div class="main">'
+      + '<div class="t">存起來（不能亂花）</div>'
+      + '<div class="s">本月存入 '+fmt(saved)+' · 累積 '+fmt(savedTotal())+'</div></div>'
+      + '<span class="amt">'+fmt(savedTotal())+'</span>'
+      + '<button id="convertSaved">轉成可花</button></div>';
+  }
   $("hero").innerHTML = html;
   var b=$("heroSetBudget"); if(b) b.addEventListener("click", openSettings);
+  var cv=$("convertSaved");
+  if(cv) cv.addEventListener("click", function(){
+    askConfirm("把存起來的錢轉成可花？",
+      "累積存起來共 "+fmt(savedTotal())+"，轉成可花後會加進各月份的還能花。",
+      "轉成可花", function(){
+        state.expenses.forEach(function(e){
+          if(isIncome(e) && e.incomeKind==="saved") e.incomeKind="spendable"; });
+        save(); render(); toast("已轉成可花收入");
+      });
+  });
 }
 
 function renderOnboarding(){
@@ -1138,9 +1204,13 @@ function bindSuggest(area){
 
 function renderDist(){
   var exps=monthExpenses();
-  var spent=exps.reduce(function(a,e){return a+e.amount;},0);
+  var spent=sumAmt(exps);
+  var vs='<div class="vs">'
+    + '<div><div class="t">可花收入</div><div class="v inc">+'+fmt(monthIncome("spendable"))+'</div></div>'
+    + '<div><div class="t">存起來</div><div class="v saved-amt">🐷 '+fmt(monthIncome("saved"))+'</div></div>'
+    + '<div><div class="t">本月支出</div><div class="v" style="color:var(--danger)">−'+fmt(spent)+'</div></div></div>';
   if(spent<=0){
-    $("distArea").innerHTML='<div class="empty" style="padding:12px">'
+    $("distArea").innerHTML=vs+'<div class="empty" style="padding:12px">'
       + monthLabelText()+'還沒有支出，記了之後這裡會顯示分布。</div>';
     return;
   }
@@ -1154,23 +1224,31 @@ function renderDist(){
   var legend=rows.map(function(r){
     return '<span><i style="background:'+r.c.color+'"></i>'+esc(r.c.name)+' '+Math.round(r.used/spent*100)+'% · '+fmt(r.used)+'</span>';}).join("");
   if(other>0) legend+='<span><i style="background:#9AA5A0"></i>未分類 '+Math.round(other/spent*100)+'% · '+fmt(other)+'</span>';
-  $("distArea").innerHTML='<div class="stack">'+stack+'</div><div class="legend">'+legend+'</div>';
+  $("distArea").innerHTML=vs+'<div class="stack">'+stack+'</div><div class="legend">'+legend+'</div>';
 }
 
 /* Expense rows grouped by day, newest first. catOf(e) supplies the
    name/color/icon to show, so the category detail page and the stats
    records list share one renderer instead of duplicating markup. */
 function catOfExpense(e){
+  if(isIncome(e)){
+    var ic=INCOME_CATS[e.incomeCat]||INCOME_CATS.other;
+    return {name:ic.name+(e.incomeKind==="saved"?"（存起來）":"（可花）"),
+            color:e.incomeKind==="saved" ? "#a88cff" : ic.color, icon:ic.icon};
+  }
   var c=catById(e.categoryId);
   return c ? {name:c.name, color:c.color, icon:c.icon}
            : {name:"未分類", color:"#9AA5A0", icon:"star"};
 }
 function expRowHtml(e, c){
+  var amt = isIncome(e)
+    ? '<span class="amt '+(e.incomeKind==="saved"?"saved-amt":"inc")+'">+'+fmt(e.amount)+'</span>'
+    : '<span class="amt">−'+fmt(e.amount)+'</span>';
   return '<button class="exp" data-exp="'+esc(e.id)+'">'
     + '<span class="tile small" style="--cat:'+c.color+'">'+iconSvg(c.icon)+'</span>'
     + '<span class="main"><span class="note">'+esc(e.note||c.name)+'</span>'
     + '<span class="meta"><i style="background:'+c.color+'"></i>'+esc(c.name)+'</span></span>'
-    + '<span class="amt">−'+fmt(e.amount)+'</span></button>';
+    + amt + '</button>';
 }
 function bindExpRows(area){
   area.querySelectorAll("[data-exp]").forEach(function(el){
@@ -1182,7 +1260,7 @@ function bindExpRows(area){
 }
 function renderExpenseGroups(area, list, catOf){
   if(list.length===0){
-    area.innerHTML='<div class="card empty dashed">目前還沒有支出</div>';
+    area.innerHTML='<div class="card empty dashed">目前還沒有紀錄</div>';
     return;
   }
   var groups={}, order=[];
@@ -1193,9 +1271,10 @@ function renderExpenseGroups(area, list, catOf){
     var d=new Date(parts[0],parts[1]-1,parts[2]);
     var label=d.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
     if(date===todayStr()) label+=" · 今天";
-    var total=groups[date].reduce(function(a,e){return a+e.amount;},0);
+    var net=groups[date].reduce(function(a,e){
+      return a + (isIncome(e) ? e.amount : -e.amount); },0);
     html+='<div class="day-head"><b>'+label+'</b><span>'+groups[date].length+' 筆</span>'
-      + '<span class="total">小計 '+fmt(total)+'</span></div>';
+      + '<span class="total">小計 '+(net<0?"−":"+")+fmt(Math.abs(net))+'</span></div>';
     html+='<div class="card exp-list">';
     groups[date].forEach(function(e){ html+=expRowHtml(e, catOf(e)); });
     html+='</div>';
@@ -1205,11 +1284,12 @@ function renderExpenseGroups(area, list, catOf){
 }
 
 function renderRecords(){
-  var list=monthExpenses().slice().sort(function(a,b){
+  var list=monthEntries().slice().sort(function(a,b){
     return b.date.localeCompare(a.date) || (b.createdAt-a.createdAt); });
-  var total=list.reduce(function(a,e){return a+e.amount;},0);
-  $("recordsTitle").textContent=viewM+"月花費紀錄";
-  $("recordsCount").textContent=list.length ? "共 "+list.length+" 筆 · "+fmt(total) : "";
+  $("recordsTitle").textContent=viewM+"月收支紀錄";
+  $("recordsCount").textContent=list.length
+    ? "共 "+list.length+" 筆 · 支出 "+fmt(sumAmt(monthExpenses()))
+      + " · 收入 "+fmt(monthIncome("spendable")+monthIncome("saved")) : "";
   renderExpenseGroups($("recordsArea"), list, catOfExpense);
 }
 
@@ -1265,29 +1345,76 @@ function askConfirm(title,text,yesText,cb){
 $("confirmYes").addEventListener("click", function(){ closeSheet("confirmOverlay"); if(confirmCb) confirmCb(); confirmCb=null; });
 $("confirmNo").addEventListener("click", function(){ closeSheet("confirmOverlay"); confirmCb=null; });
 
-/* expense form */
-var editingExpId=null, expCatId=null;
+/* entry form: one sheet for expense and income (spendable / saved) */
+var editingExpId=null, expCatId=null, formType="expense", formKind="spendable", incomeCat="salary";
 function openExpForm(exp, presetCatId){
-  if(state.categories.length===0){
-    toast("先建立一個費別，才能記支出");
-    openCatForm(null); return;
-  }
   editingExpId = exp ? exp.id : null;
-  expCatId = exp ? exp.categoryId
-    : (presetCatId || (detailCatId && detailCatId!=="none" ? detailCatId : state.categories[0].id));
-  if(!catById(expCatId)) expCatId=state.categories[0].id;
-  $("expFormTitle").textContent = exp ? "編輯支出" : "記一筆支出";
+  formType = exp && isIncome(exp) ? "income" : "expense";
+  formKind = exp && isIncome(exp) ? exp.incomeKind : "spendable";
+  incomeCat = exp && isIncome(exp) && INCOME_CATS[exp.incomeCat] ? exp.incomeCat : "salary";
+  expCatId = exp && !isIncome(exp) ? exp.categoryId
+    : (presetCatId || (detailCatId && detailCatId!=="none" ? detailCatId
+       : (state.categories[0] ? state.categories[0].id : null)));
+  if(expCatId && !catById(expCatId))
+    expCatId = state.categories[0] ? state.categories[0].id : null;
   $("expCur").textContent = SYMBOLS[state.settings.currency] || state.settings.currency;
   $("expAmount").value = exp ? exp.amount : "";
   $("expNote").value = exp ? (exp.note||"") : "";
   $("expDate").value = exp ? exp.date :
     (viewY===now.getFullYear() && viewM===now.getMonth()+1 ? todayStr() : monthKey(viewY,viewM)+"-01");
   $("expDelete").hidden = !exp;
-  renderExpCatPick();
+  renderFormMode();
   openSheet("expOverlay");
   setTimeout(function(){ $("expAmount").focus(); }, 320);
 }
+function renderFormMode(){
+  var inc = formType==="income";
+  $("expFormTitle").textContent = editingExpId
+    ? (inc ? "編輯收入" : "編輯支出") : (inc ? "記一筆收入" : "記一筆支出");
+  $("expFormSub").textContent = inc
+    ? (formKind==="saved" ? "存起來的錢不加進還能花，獨立累積。"
+                          : "可花收入會加進這個月的還能花。")
+    : "金額、費別填好就能存，備註可寫店家或項目。";
+  $("expCatLabel").textContent = inc ? "收入類別" : "費別";
+  $("expSave").textContent = editingExpId ? "儲存" : (inc ? "記下這筆收入" : "儲存支出");
+  $("kindSeg").hidden = !inc;
+  document.querySelectorAll("#typeSeg [data-type]").forEach(function(el){
+    el.classList.toggle("on", el.getAttribute("data-type")===formType);
+  });
+  document.querySelectorAll("#kindSeg [data-kind]").forEach(function(el){
+    var on = el.getAttribute("data-kind")===formKind;
+    el.classList.toggle("on", on);
+    el.classList.toggle("saved", on && formKind==="saved");
+  });
+  renderExpCatPick();
+}
+document.querySelectorAll("#typeSeg [data-type]").forEach(function(el){
+  el.addEventListener("click", function(){
+    formType=el.getAttribute("data-type");
+    if(formType==="expense" && state.categories.length===0){
+      toast("先建立一個費別，才能記支出"); formType="income";
+    }
+    renderFormMode();
+  });
+});
+document.querySelectorAll("#kindSeg [data-kind]").forEach(function(el){
+  el.addEventListener("click", function(){
+    formKind=el.getAttribute("data-kind"); renderFormMode();
+  });
+});
 function renderExpCatPick(){
+  if(formType==="income"){
+    $("expCatPick").innerHTML = Object.keys(INCOME_CATS).map(function(k){
+      var c=INCOME_CATS[k];
+      return '<button type="button" class="pick'+(k===incomeCat?" on":"")+'" data-pick-income="'+k+'">'
+        + '<span class="tile" style="--cat:'+c.color+'">'+iconSvg(c.icon)+'</span>'+c.name+'</button>';
+    }).join("");
+    $("expCatPick").querySelectorAll("[data-pick-income]").forEach(function(el){
+      el.addEventListener("click", function(){
+        incomeCat=el.getAttribute("data-pick-income"); renderExpCatPick(); });
+    });
+    return;
+  }
   $("expCatPick").innerHTML = state.categories.map(function(c){
     return '<button type="button" class="pick'+(c.id===expCatId?" on":"")+'" data-pick-cat="'+esc(c.id)+'">'
       + '<span class="tile" style="--cat:'+c.color+'">'+iconSvg(c.icon)+'</span>'+esc(c.name)+'</button>';
@@ -1299,16 +1426,23 @@ function renderExpCatPick(){
 $("expSave").addEventListener("click", function(){
   var amount=Number($("expAmount").value);
   if(!(amount>0)){ toast("請輸入大於 0 的金額"); $("expAmount").focus(); return; }
-  if(!expCatId || !catById(expCatId)){ toast("請選擇費別"); return; }
+  if(formType==="expense" && (!expCatId || !catById(expCatId))){ toast("請選擇費別"); return; }
   var date=$("expDate").value || todayStr();
   var note=$("expNote").value.trim();
+  var fields = formType==="income"
+    ? {amount:amount, date:date, note:note, type:"income",
+       incomeKind:formKind, incomeCat:incomeCat, categoryId:null}
+    : {amount:amount, date:date, note:note, type:"expense",
+       incomeKind:"spendable", incomeCat:"other", categoryId:expCatId};
   if(editingExpId){
     var e=state.expenses.find(function(x){return x.id===editingExpId;});
-    if(e){ e.amount=amount; e.categoryId=expCatId; e.date=date; e.note=note; }
-    toast("支出已更新");
+    if(e) Object.assign(e, fields);
+    toast(formType==="income" ? "收入已更新" : "支出已更新");
   }else{
-    state.expenses.push({id:uid(), amount:amount, date:date, categoryId:expCatId, note:note, createdAt:Date.now()});
-    toast("已記下 "+fmt(amount));
+    state.expenses.push(Object.assign({id:uid(), createdAt:Date.now()}, fields));
+    toast(formType==="income"
+      ? (formKind==="saved" ? "已存起來 "+fmt(amount) : "已記下收入 "+fmt(amount))
+      : "已記下 "+fmt(amount));
   }
   var p=date.split("-").map(Number);
   if(p[0]!==viewY || p[1]!==viewM) detailCatId=null;
@@ -1318,9 +1452,9 @@ $("expSave").addEventListener("click", function(){
 $("expCancel").addEventListener("click", function(){ closeSheet("expOverlay"); });
 $("expDelete").addEventListener("click", function(){
   if(!editingExpId) return;
-  askConfirm("刪除這筆支出？","刪掉之後無法復原。","刪除", function(){
+  askConfirm("刪除這筆？","刪掉之後無法復原。","刪除", function(){
     state.expenses=state.expenses.filter(function(x){return x.id!==editingExpId;});
-    save(); closeSheet("expOverlay"); render(); toast("支出已刪除");
+    save(); closeSheet("expOverlay"); render(); toast("已刪除");
   });
 });
 
