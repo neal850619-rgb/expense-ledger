@@ -1660,6 +1660,51 @@ document.querySelectorAll("[data-tab]").forEach(function(el){
 $("tabAdd").addEventListener("click", function(){ openExpForm(null); });
 $("openSettingsBtn").addEventListener("click", openSettings);
 
+/* Auto-add endpoint for the iPhone Shortcuts Wallet automation:
+   ?auto=1&amount=59&merchant=店家 opens the ledger and records the
+   Apple Pay purchase, guessing the category from the merchant name.
+   Same amount+merchant within 15 minutes is treated as a duplicate. */
+function guessCategory(merchant){
+  var rules=[
+    ["機車加油", /中油|台塑|加油|CPC/i],
+    ["電話費", /中華電信|台灣大哥大|遠傳|電信/],
+    ["房租+電費", /台電|台水|電力|自來水/],
+    ["娛樂費用", /電影|威秀|秀泰|影城|KTV|錢櫃|好樂迪/],
+    ["運動", /健身|GYM|World Gym|健身工廠/i],
+    ["餐飲", /7-?11|統一超商|全家|萊爾富|OK超商|麥當勞|肯德基|摩斯|星巴克|路易莎|咖啡|餐|麵|飯|便當|手搖|茶|飲|烘焙|麵包|超商|便利商店/i]
+  ];
+  for(var i=0;i<rules.length;i++){
+    if(rules[i][1].test(merchant)){
+      var hit=state.categories.find(function(c){ return c.name.indexOf(rules[i][0])>=0; });
+      if(hit) return hit;
+    }
+  }
+  return state.categories.find(function(c){ return c.name==="雜支"; })
+      || state.categories[0] || null;
+}
+(function handleAutoAdd(){
+  var q=new URLSearchParams(location.search);
+  if(q.get("auto")!=="1") return;
+  var amount=Number(q.get("amount"));
+  var merchant=(q.get("merchant")||"").trim().slice(0,40);
+  history.replaceState(null,"",location.pathname);
+  if(!(amount>0)) return;
+  var note=merchant || "Apple Pay";
+  var dup=state.expenses.some(function(e){
+    return !isIncome(e) && e.amount===amount && e.note===note
+      && Date.now()-(e.createdAt||0) < 15*60*1000;
+  });
+  if(dup){ setTimeout(function(){ toast("這筆剛剛記過了，沒有重複記"); }, 400); return; }
+  var cat=guessCategory(merchant);
+  state.expenses.push({id:uid(), amount:amount, date:todayStr(),
+    type:"expense", incomeKind:"spendable", incomeCat:"other",
+    categoryId:cat?cat.id:null, note:note, createdAt:Date.now()});
+  save();
+  setTimeout(function(){
+    toast("已自動記下 "+fmt(amount)+(cat?"（"+cat.name+"）":""));
+  }, 400);
+})();
+
 render();
 })();
 </script>
