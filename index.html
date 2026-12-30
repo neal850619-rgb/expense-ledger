@@ -153,6 +153,66 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
   .quick .tile svg{width:28px; height:28px}
   .quick:active .tile{transform:scale(.94)}
 
+
+  /* calories + macros (labelled values only; unknown meals stay uncounted) */
+  .seg.three{grid-template-columns:repeat(3,1fr)}
+  .seg button.on.cal{background:#f5b544; color:#241a05}
+  .field[hidden]{display:none}
+  .cal-card{padding:16px 18px; margin-top:12px}
+  .cal-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .cal-title{font-weight:850; font-size:15px}
+  .cal-badge{font-size:12px; font-weight:850; color:#b45309; border:1px solid rgba(245,181,68,.65);
+    border-radius:99px; padding:4px 10px; white-space:nowrap}
+  html[data-theme="dark"] .cal-badge{color:#f5b544}
+  .cal-remain{font-size:13px; font-weight:850; color:var(--teal); white-space:nowrap}
+  .cal-total{font-size:32px; font-weight:900; color:#d97706; margin-top:6px; font-variant-numeric:tabular-nums}
+  html[data-theme="dark"] .cal-total{color:#f5b544}
+  .cal-total small{font-size:13.5px; color:var(--muted); font-weight:750}
+  .cal-bar{display:flex; height:10px; border-radius:99px; background:var(--track); overflow:hidden; margin:10px 0 14px}
+  .cal-bar>i{display:block; height:100%; background:#f5b544; transition:width .45s ease}
+  .cal-bar>i.unknown{background:repeating-linear-gradient(45deg,rgba(245,181,68,.55) 0 6px,rgba(245,181,68,.16) 6px 12px)}
+  .macro-row{display:grid; grid-template-columns:64px 1fr 82px; align-items:center; gap:10px;
+    font-size:13px; color:var(--muted); font-weight:750; margin-bottom:10px}
+  .macro-row strong{text-align:right; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .macro-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px}
+  .macro-track{height:8px; border-radius:99px; background:var(--track); overflow:hidden}
+  .macro-track>i{display:block; height:100%; border-radius:99px; transition:width .45s ease}
+  .meal-row{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+    text-align:left; padding:10px 0; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted)}
+  .meal-row strong{color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .meal-unk{color:#b45309 !important; border:1px dashed rgba(245,181,68,.7); border-radius:99px; padding:2px 10px}
+  html[data-theme="dark"] .meal-unk{color:#f5b544 !important}
+  .cal-add{width:100%; margin-top:12px; background:#f5b544; color:#241a05; font-weight:900;
+    border-radius:15px; padding:12px; font-size:15px; min-height:50px}
+  .cal-empty{color:var(--muted); font-size:14px; line-height:1.65; margin-top:8px}
+  .macro-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  .macro-grid .field{margin-bottom:16px}
+  .meal-pick{display:flex; flex-wrap:wrap; gap:8px}
+  .meal-pick button{padding:8px 16px; border-radius:99px; background:var(--card2);
+    border:1.5px solid var(--line); color:var(--muted); font-weight:800; font-size:14px; min-height:44px}
+  .meal-pick button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+  .unknown-btn{width:100%; border:1.5px dashed rgba(245,181,68,.7); color:#b45309; background:none;
+    border-radius:15px; padding:12px; font-weight:850; font-size:15px; min-height:50px}
+  html[data-theme="dark"] .unknown-btn{color:#f5b544}
+  .goal-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .goal-grid .field{margin-bottom:12px}
+  .cal-plot{position:relative; display:flex; align-items:flex-end; gap:8px; height:150px; margin-top:8px}
+  .cal-goal-line{position:absolute; left:0; right:0; border-top:2px dashed rgba(245,181,68,.7); pointer-events:none}
+  .cal-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:4px; min-width:0}
+  .cal-col em{font-style:normal; font-size:10.5px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .cal-col>i{display:block; width:100%; max-width:30px; background:var(--accent); border-radius:8px 8px 3px 3px; min-height:3px}
+  .cal-col.inc>i{background:repeating-linear-gradient(45deg,rgba(245,181,68,.8) 0 6px,rgba(245,181,68,.32) 6px 12px)}
+  .cal-col.none>i{background:var(--track)}
+  .cal-days{display:flex; gap:8px; margin:6px 0 14px}
+  .cal-days span{flex:1; text-align:center; font-size:11px; color:var(--muted)}
+  .ratio{display:flex; height:14px; border-radius:99px; overflow:hidden; margin:12px 0 8px}
+  .ratio>i{display:block; height:100%}
+  .ratio-label{display:flex; justify-content:space-between; font-size:12px; color:var(--muted)}
+  .cal-avg{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px}
+  .cal-avg>div{background:var(--card2); border:1px solid var(--line); border-radius:15px; padding:11px}
+  .cal-avg .t{font-size:12px; color:var(--muted); font-weight:750}
+  .cal-avg .v{font-size:16px; font-weight:900; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap}
+
   /* onboarding + suggestion chips */
   .steps{display:grid; gap:10px; margin-bottom:14px}
   .step{display:flex; gap:12px; align-items:center; padding:14px 16px}
@@ -435,6 +495,10 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
       <div class="sec-head"><h2 id="distTitle">本月收支分布</h2><span class="hint">只算這個月</span></div>
       <div class="card dist" id="distArea"></div>
     </section>
+    <section aria-labelledby="calStatsTitle">
+      <div class="sec-head"><h2 id="calStatsTitle">熱量與三大營養素</h2><span class="hint" id="calStatsHint"></span></div>
+      <div class="card dist" id="calStatsArea"></div>
+    </section>
     <section aria-labelledby="recordsTitle">
       <div class="sec-head"><h2 id="recordsTitle">本月收支紀錄</h2><span class="hint" id="recordsCount"></span></div>
       <div id="recordsArea"></div>
@@ -458,6 +522,25 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
         <p>每個月份的總預算和預算分配都可以各自設定，不會混在一起。幣別是全部月份共用。</p>
         <div class="settings-actions">
           <button class="btn primary" id="openSettingsBtn">設定這個月的總預算與幣別</button>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="calGoalTitle">
+      <div class="sec-head"><h2 id="calGoalTitle">熱量目標</h2></div>
+      <div class="card backup">
+        <p>每日目標，首頁的今日熱量卡會用這組數字。只記有標示的餐點；沒標示的記為未知，不計入總量。</p>
+        <div class="goal-grid">
+          <div class="field"><label for="goalKcal">熱量（kcal）</label>
+            <input id="goalKcal" type="number" inputmode="decimal" min="0" step="any" /></div>
+          <div class="field"><label for="goalProtein">蛋白質（g）</label>
+            <input id="goalProtein" type="number" inputmode="decimal" min="0" step="any" /></div>
+          <div class="field"><label for="goalCarbs">碳水（g）</label>
+            <input id="goalCarbs" type="number" inputmode="decimal" min="0" step="any" /></div>
+          <div class="field"><label for="goalFat">脂肪（g）</label>
+            <input id="goalFat" type="number" inputmode="decimal" min="0" step="any" /></div>
+        </div>
+        <div class="settings-actions">
+          <button class="btn primary" id="goalSave">儲存熱量目標</button>
         </div>
       </div>
     </section>
@@ -513,24 +596,43 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
     <div class="grab"></div>
     <h3 id="expFormTitle">記一筆</h3>
     <p class="sub" id="expFormSub">金額、費別填好就能存，備註可寫店家或項目。</p>
-    <div class="seg" id="typeSeg">
+    <div class="seg three" id="typeSeg">
       <button type="button" data-type="expense">支出</button>
       <button type="button" data-type="income">收入</button>
+      <button type="button" data-type="calorie">熱量</button>
     </div>
     <div class="seg" id="kindSeg" hidden>
       <button type="button" data-kind="spendable">💸 可花</button>
       <button type="button" data-kind="saved">🐷 存起來</button>
     </div>
-    <div class="field">
+    <div class="field" id="amountField">
       <label for="expAmount">金額</label>
       <div class="amount-wrap"><span class="cur" id="expCur">NT$</span><input class="amount-input" id="expAmount" type="number" inputmode="decimal" min="0" step="any" /></div>
     </div>
-    <div class="field">
+    <div class="field" id="catField">
       <label id="expCatLabel">費別</label>
       <div class="pick-grid" id="expCatPick"></div>
     </div>
+    <div id="calFields" hidden>
+      <div class="field">
+        <label for="calKcal">這餐熱量（依標示，填三大營養素會自動換算）</label>
+        <div class="amount-wrap"><span class="cur">kcal</span><input class="amount-input" id="calKcal" type="number" inputmode="decimal" min="0" step="any" /></div>
+      </div>
+      <div class="macro-grid">
+        <div class="field"><label for="calProtein">蛋白質（g）</label>
+          <input id="calProtein" type="number" inputmode="decimal" min="0" step="any" /></div>
+        <div class="field"><label for="calCarbs">碳水（g）</label>
+          <input id="calCarbs" type="number" inputmode="decimal" min="0" step="any" /></div>
+        <div class="field"><label for="calFat">脂肪（g）</label>
+          <input id="calFat" type="number" inputmode="decimal" min="0" step="any" /></div>
+      </div>
+      <div class="field">
+        <label>餐別</label>
+        <div class="meal-pick" id="mealPick"></div>
+      </div>
+    </div>
     <div class="field">
-      <label for="expNote">備註（選填）</label>
+      <label for="expNote" id="expNoteLabel">備註（選填）</label>
       <input id="expNote" type="text" maxlength="60" placeholder="例如：午餐、捷運月票、電話費" />
     </div>
     <div class="field">
@@ -539,6 +641,7 @@ document.getElementById("themeColor").content=t==="dark"?"#0f1318":"#edf4ef";})(
     </div>
     <div class="sheet-actions">
       <button class="btn primary" id="expSave">儲存</button>
+      <button class="btn unknown-btn" id="calUnknown" hidden>沒有標示，記為未知</button>
       <button class="btn" id="expCancel">取消</button>
       <button class="btn danger" id="expDelete" hidden>刪除這筆</button>
     </div>
@@ -704,8 +807,12 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
 function pad(n){ return (n<10?"0":"")+n; }
 function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 
+var MEALS=[["breakfast","早餐"],["lunch","午餐"],["dinner","晚餐"],["snack","點心"],["drink","飲料"]];
 var state = load();
-function blank(){ return {version:2, updatedAt:0, settings:{budget:0, currency:"TWD"}, categories:[], expenses:[], monthlyBudgets:{}}; }
+var DEFAULT_CAL_GOALS={kcal:2000, protein:120, carbs:235, fat:65};
+function blank(){ return {version:2, updatedAt:0,
+  settings:{budget:0, currency:"TWD", calorieGoals:Object.assign({}, DEFAULT_CAL_GOALS)},
+  categories:[], expenses:[], calories:[], monthlyBudgets:{}}; }
 function load(){
   try{
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -722,6 +829,13 @@ function normalize(data){
     s.settings.budget = Math.max(0, Number(data.settings.budget)||0);
     var cur = String(data.settings.currency||"TWD");
     s.settings.currency = CURRENCIES.some(function(c){return c.code===cur;}) ? cur : "TWD";
+    var cg=data.settings.calorieGoals;
+    if(cg && typeof cg==="object"){
+      ["kcal","protein","carbs","fat"].forEach(function(k){
+        var v=Number(cg[k]);
+        if(v>0) s.settings.calorieGoals[k]=v;
+      });
+    }
   }
   /* IDs from an imported backup are untrusted: only keep a strict safe
      pattern, regenerate anything else, and remap expense references. */
@@ -751,6 +865,25 @@ function normalize(data){
         incomeCat:inc && INCOME_CATS[e.incomeCat] ? e.incomeCat : "other",
         categoryId:(!inc && e.categoryId && idMap[String(e.categoryId)]) ? idMap[String(e.categoryId)] : null,
         note:String(e.note||"").slice(0,60), createdAt:Number(e.createdAt)||Date.now() };
+    });
+  }
+  /* Calorie entries are independent of expenses: only labelled values are
+     recorded; a meal without a label is stored as unknown and never
+     counted into any total. */
+  if(Array.isArray(data.calories)){
+    s.calories = data.calories.filter(function(e){
+      return e && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date||""));
+    }).map(function(e){
+      var unk = e.unknown===true;
+      function num(v){ var n=Number(v); return n>0 ? Math.round(n*10)/10 : null; }
+      return { id:safeId(e.id), date:String(e.date),
+        meal:MEALS.some(function(m){return m[0]===e.meal;}) ? e.meal : "snack",
+        name:String(e.name||"").slice(0,60), unknown:unk,
+        kcal:unk ? null : num(e.kcal), protein:unk ? null : num(e.protein),
+        carbs:unk ? null : num(e.carbs), fat:unk ? null : num(e.fat),
+        createdAt:Number(e.createdAt)||Date.now() };
+    }).filter(function(e){
+      return e.unknown || e.kcal || e.protein || e.carbs || e.fat;
     });
   }
   /* Monthly allocations: { "2026-12": {budget, limits:{categoryId:amount}} }.
@@ -882,7 +1015,7 @@ function render(){
   var allocated=state.categories.reduce(function(a,c){return a+catLimit(c.id);},0);
   $("allocHint").textContent = "只顯示"+viewM+"月"
     + (monthBudget()>0 ? " · 已分配 "+fmt(allocated)+"／"+fmt(monthBudget()) : "");
-  renderTabs(); renderHome(); renderHero(); renderOnboarding(); renderCategories(); renderDetail(); renderDist(); renderRecords();
+  renderTabs(); renderHome(); renderHero(); renderOnboarding(); renderCategories(); renderDetail(); renderDist(); renderCalorieStats(); renderRecords(); renderGoalSettings();
 }
 
 function showTab(tab){
@@ -924,6 +1057,152 @@ function mascotSvg(mood){
     + brows + eyes + mouth
     + '<ellipse cx="42" cy="104" rx="10" ry="6" fill="#8b6fd1"/><ellipse cx="78" cy="104" rx="10" ry="6" fill="#8b6fd1"/>'
     + '</svg>';
+}
+
+
+/* ---------- calories + macros ---------- */
+function mealName(k){
+  for(var i=0;i<MEALS.length;i++) if(MEALS[i][0]===k) return MEALS[i][1];
+  return "點心";
+}
+function defaultMeal(){
+  var h=new Date().getHours();
+  return h<10 ? "breakfast" : h<14 ? "lunch" : h<17 ? "snack" : h<21 ? "dinner" : "snack";
+}
+function calGoals(){
+  var g=(state.settings && state.settings.calorieGoals) || {};
+  return { kcal:g.kcal>0?g.kcal:DEFAULT_CAL_GOALS.kcal,
+    protein:g.protein>0?g.protein:DEFAULT_CAL_GOALS.protein,
+    carbs:g.carbs>0?g.carbs:DEFAULT_CAL_GOALS.carbs,
+    fat:g.fat>0?g.fat:DEFAULT_CAL_GOALS.fat };
+}
+function calOn(dateStr){
+  var order={}; MEALS.forEach(function(m,i){ order[m[0]]=i; });
+  return state.calories.filter(function(e){ return e.date===dateStr; })
+    .sort(function(a,b){ return (order[a.meal]-order[b.meal]) || (a.createdAt-b.createdAt); });
+}
+function calSum(list){
+  var r={kcal:0, protein:0, carbs:0, fat:0, unknown:0, missingMacros:0};
+  list.forEach(function(e){
+    if(e.unknown){ r.unknown++; return; }
+    r.kcal+=e.kcal||0; r.protein+=e.protein||0; r.carbs+=e.carbs||0; r.fat+=e.fat||0;
+    if(e.protein==null && e.carbs==null && e.fat==null) r.missingMacros++;
+  });
+  return r;
+}
+function numFmt(n){
+  return new Intl.NumberFormat("zh-TW",{maximumFractionDigits:1}).format(Math.round(n*10)/10);
+}
+function macroRowHtml(label, color, value, goal){
+  var w=goal>0 ? Math.min(100, value/goal*100) : 0;
+  return '<div class="macro-row"><span><i class="macro-dot" style="background:'+color+'"></i>'+label+'</span>'
+    + '<span class="macro-track"><i style="width:'+w+'%;background:'+color+'"></i></span>'
+    + '<strong>'+numFmt(value)+'/'+numFmt(goal)+'g</strong></div>';
+}
+function calorieCardHtml(){
+  var goals=calGoals(), list=calOn(todayStr()), sum=calSum(list);
+  var head='<div class="card cal-card"><div class="cal-head"><span class="cal-title">今日熱量</span>';
+  if(list.length===0){
+    return head+'</div><div class="cal-empty">今天還沒記熱量。有標示的餐點記下來，'
+      + '沒標示的記為未知，不會亂估。</div>'
+      + '<button class="cal-add" data-cal-add="1">＋ 記一餐</button></div>';
+  }
+  var incomplete=sum.unknown>0 || sum.missingMacros>0;
+  var badge=incomplete
+    ? '<span class="cal-badge">未完整'+(sum.unknown>0 ? " · "+sum.unknown+" 餐未知" : " · 營養素未完整")+'</span>'
+    : '<span class="cal-remain">'+(sum.kcal<=goals.kcal
+        ? "還可吃 "+numFmt(goals.kcal-sum.kcal)+" kcal"
+        : "已超出 "+numFmt(sum.kcal-goals.kcal)+" kcal")+'</span>';
+  var recW=goals.kcal>0 ? Math.min(100, sum.kcal/goals.kcal*100) : 0;
+  var unkW=incomplete ? Math.max(0, 100-recW) : 0;
+  var meals=list.map(function(e){
+    var right=e.unknown ? '<strong class="meal-unk">未知</strong>'
+      : '<strong>'+numFmt(e.kcal||0)+' kcal'
+        +(e.protein!=null ? " · 蛋白質 "+numFmt(e.protein)+"g" : "")+'</strong>';
+    return '<button class="meal-row" data-cal-edit="'+esc(e.id)+'"><span>'
+      + esc(mealName(e.meal)+(e.name ? " · "+e.name : ""))+'</span>'+right+'</button>';
+  }).join("");
+  return head+badge+'</div>'
+    + '<div class="cal-total">'+numFmt(sum.kcal)+' <small>'
+    + (incomplete ? "已紀錄" : "")+' / 目標 '+numFmt(goals.kcal)+' kcal</small></div>'
+    + '<div class="cal-bar"><i style="width:'+recW+'%"></i>'
+    + (unkW>0 ? '<i class="unknown" style="width:'+unkW+'%"></i>' : "")+'</div>'
+    + macroRowHtml("蛋白質","#34d399",sum.protein,goals.protein)
+    + macroRowHtml("碳水","#f5b544",sum.carbs,goals.carbs)
+    + macroRowHtml("脂肪","#e07a5f",sum.fat,goals.fat)
+    + meals
+    + '<button class="cal-add" data-cal-add="1">＋ 記一餐</button></div>';
+}
+function renderCalorieStats(){
+  var area=$("calStatsArea"); if(!area) return;
+  var goals=calGoals();
+  var isCurrent=(viewY===now.getFullYear() && viewM===now.getMonth()+1);
+  var end=isCurrent ? new Date(now.getFullYear(),now.getMonth(),now.getDate())
+                    : new Date(viewY,viewM,0);
+  var days=[];
+  for(var i=6;i>=0;i--){
+    var d=new Date(end.getFullYear(),end.getMonth(),end.getDate()-i);
+    var ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    var list=calOn(ds), sum=calSum(list);
+    days.push({date:ds, label:(d.getMonth()+1)+"/"+d.getDate(),
+      isToday:ds===todayStr(), sum:sum,
+      complete:list.length>0 && sum.unknown===0,
+      incomplete:list.length>0 && sum.unknown>0});
+  }
+  var complete=days.filter(function(d){ return d.complete; });
+  $("calStatsHint").textContent="近 7 天 · 完整紀錄 "+complete.length+" 天";
+  var maxV=Math.max(goals.kcal, Math.max.apply(null, days.map(function(d){return d.sum.kcal;})))*1.15;
+  var plotH=132;
+  var cols=days.map(function(d){
+    var h=d.sum.kcal>0 ? Math.max(4, d.sum.kcal/maxV*plotH) : 3;
+    var cls=d.incomplete ? "inc" : (d.complete ? "" : "none");
+    var val=d.complete||d.incomplete ? numFmt(d.sum.kcal)+(d.incomplete?"?":"") : "—";
+    return '<div class="cal-col '+cls+'"><em>'+val+'</em><i style="height:'+h+'px"></i></div>';
+  }).join("");
+  var labels=days.map(function(d){
+    return '<span>'+(d.isToday ? "今天" : d.label)+'</span>'; }).join("");
+  var html='<div class="cal-plot"><div class="cal-goal-line" style="bottom:'
+    + (goals.kcal/maxV*plotH)+'px"></div>'+cols+'</div>'
+    + '<div class="cal-days">'+labels+'</div>';
+  if(complete.length===0){
+    html+='<div class="empty" style="padding:8px">還沒有完整紀錄的日子。'
+      + '有未知餐的日子不列入平均，避免被低估拉低。</div>';
+  }else{
+    var avg={kcal:0,protein:0,carbs:0,fat:0};
+    complete.forEach(function(d){
+      avg.kcal+=d.sum.kcal; avg.protein+=d.sum.protein;
+      avg.carbs+=d.sum.carbs; avg.fat+=d.sum.fat;
+    });
+    Object.keys(avg).forEach(function(k){ avg[k]/=complete.length; });
+    var macroKcal=avg.protein*4+avg.carbs*4+avg.fat*9;
+    html+='<div class="cal-head"><span class="cal-title">完整紀錄日平均</span>'
+      + '<span class="hint">'+complete.length+' 天</span></div>'
+      + macroRowHtml("蛋白質","#34d399",avg.protein,goals.protein)
+      + macroRowHtml("碳水","#f5b544",avg.carbs,goals.carbs)
+      + macroRowHtml("脂肪","#e07a5f",avg.fat,goals.fat);
+    if(macroKcal>0){
+      var pp=Math.round(avg.protein*4/macroKcal*100),
+          cp=Math.round(avg.carbs*4/macroKcal*100),
+          fp=Math.max(0,100-pp-cp);
+      html+='<div class="ratio"><i style="width:'+pp+'%;background:#34d399"></i>'
+        + '<i style="width:'+cp+'%;background:#f5b544"></i>'
+        + '<i style="width:'+fp+'%;background:#e07a5f"></i></div>'
+        + '<div class="ratio-label"><span>蛋白質 '+pp+'%</span><span>碳水 '+cp+'%</span>'
+        + '<span>脂肪 '+fp+'%</span></div>';
+    }
+    html+='<div class="cal-avg"><div><div class="t">完整日平均熱量</div>'
+      + '<div class="v">'+numFmt(avg.kcal)+' kcal</div></div>'
+      + '<div><div class="t">完整紀錄</div><div class="v">'+complete.length+' / 7 天</div></div></div>';
+  }
+  area.innerHTML=html;
+}
+function renderGoalSettings(){
+  var g=calGoals();
+  [["goalKcal",g.kcal],["goalProtein",g.protein],["goalCarbs",g.carbs],["goalFat",g.fat]]
+  .forEach(function(pair){
+    var el=$(pair[0]);
+    if(el && document.activeElement!==el) el.value=pair[1];
+  });
 }
 
 function renderHome(){
@@ -971,6 +1250,12 @@ function renderHome(){
       + fmt(Math.max(0,perDay)) + " 以內就追得回來。";
   }
 
+  var todayCalUnknown=isCurrent ? calSum(calOn(todayStr())).unknown : 0;
+  if(todayCalUnknown>0 && budget>0 && spent<=total){
+    mood="neutral";
+    line="今天有 "+todayCalUnknown+" 餐沒標示，先記為未知，熱量總量還不完整。";
+  }
+
   /* Pace ring: today vs daily allowance (current month), else month use. */
   var ringLabel=isCurrent ? "今日" : monthLabelText()+"已花";
   var ringValue=isCurrent ? todaySpent : spent;
@@ -1011,10 +1296,20 @@ function renderHome(){
     + '<div class="pace-track"><i style="width:'+Math.min(100,spentPct)+'%;background:var(--accent)"></i></div>'
     + chip + '<div class="pace-sub">'+paceSub+'</div>'
     + '</div></div></div>'
+    + calorieCardHtml()
     + (quick ? '<section><div class="sec-head"><h2>快速記一筆</h2></div>'
         + '<div class="quick-grid">'+quick+'</div></section>' : "")
     + '<section><div class="sec-head"><h2>最近紀錄</h2></div><div id="recentArea"></div></section>';
 
+  $("homeArea").querySelectorAll("[data-cal-add]").forEach(function(el){
+    el.addEventListener("click", function(){ openCalForm(null); });
+  });
+  $("homeArea").querySelectorAll("[data-cal-edit]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var e=state.calories.find(function(x){return x.id===el.getAttribute("data-cal-edit");});
+      if(e) openCalForm(e);
+    });
+  });
   $("homeArea").querySelectorAll("[data-quick-cat]").forEach(function(el){
     el.addEventListener("click", function(){ openExpForm(null, el.getAttribute("data-quick-cat")); });
   });
@@ -1347,9 +1642,11 @@ $("confirmYes").addEventListener("click", function(){ closeSheet("confirmOverlay
 $("confirmNo").addEventListener("click", function(){ closeSheet("confirmOverlay"); confirmCb=null; });
 
 /* entry form: one sheet for expense and income (spendable / saved) */
-var editingExpId=null, expCatId=null, formType="expense", formKind="spendable", incomeCat="salary";
+var editingExpId=null, editingCalId=null, expCatId=null, formType="expense",
+    formKind="spendable", incomeCat="salary", formMeal="lunch";
 function openExpForm(exp, presetCatId){
   editingExpId = exp ? exp.id : null;
+  editingCalId = null;
   formType = exp && isIncome(exp) ? "income" : "expense";
   formKind = exp && isIncome(exp) ? exp.incomeKind : "spendable";
   incomeCat = exp && isIncome(exp) && INCOME_CATS[exp.incomeCat] ? exp.incomeCat : "salary";
@@ -1368,19 +1665,59 @@ function openExpForm(exp, presetCatId){
   openSheet("expOverlay");
   setTimeout(function(){ $("expAmount").focus(); }, 320);
 }
+function openCalForm(entry){
+  editingCalId = entry ? entry.id : null;
+  editingExpId = null;
+  formType = "calorie";
+  formMeal = entry ? entry.meal : defaultMeal();
+  $("calKcal").value = entry && entry.kcal!=null ? entry.kcal : "";
+  $("calProtein").value = entry && entry.protein!=null ? entry.protein : "";
+  $("calCarbs").value = entry && entry.carbs!=null ? entry.carbs : "";
+  $("calFat").value = entry && entry.fat!=null ? entry.fat : "";
+  $("expNote").value = entry ? (entry.name||"") : "";
+  $("expDate").value = entry ? entry.date : todayStr();
+  renderFormMode();
+  openSheet("expOverlay");
+  setTimeout(function(){ $("calProtein").focus(); }, 320);
+}
+function renderMealPick(){
+  $("mealPick").innerHTML = MEALS.map(function(m){
+    return '<button type="button" class="'+(m[0]===formMeal?"on":"")+'" data-meal="'+m[0]+'">'
+      + m[1]+'</button>';
+  }).join("");
+  $("mealPick").querySelectorAll("[data-meal]").forEach(function(el){
+    el.addEventListener("click", function(){ formMeal=el.getAttribute("data-meal"); renderMealPick(); });
+  });
+}
 function renderFormMode(){
-  var inc = formType==="income";
-  $("expFormTitle").textContent = editingExpId
+  var inc = formType==="income", cal = formType==="calorie";
+  $("expFormTitle").textContent = cal
+    ? (editingCalId ? "編輯這一餐" : "記一餐熱量")
+    : editingExpId
     ? (inc ? "編輯收入" : "編輯支出") : (inc ? "記一筆收入" : "記一筆支出");
-  $("expFormSub").textContent = inc
+  $("expFormSub").textContent = cal
+    ? "只記有標示的數字；沒標示就按下面記為未知，不估算、不計入總量。"
+    : inc
     ? (formKind==="saved" ? "存起來的錢不加進還能花，獨立累積。"
                           : "可花收入會加進這個月的還能花。")
     : "金額、費別填好就能存，備註可寫店家或項目。";
   $("expCatLabel").textContent = inc ? "收入類別" : "費別";
-  $("expSave").textContent = editingExpId ? "儲存" : (inc ? "記下這筆收入" : "儲存支出");
+  $("expNoteLabel").textContent = cal ? "食物名稱（選填）" : "備註（選填）";
+  $("expNote").placeholder = cal ? "例如：超商飯糰＋豆漿、海南雞飯"
+                                 : "例如：午餐、捷運月票、電話費";
+  $("expSave").textContent = cal ? "記下這餐"
+    : editingExpId ? "儲存" : (inc ? "記下這筆收入" : "儲存支出");
+  $("amountField").hidden = cal;
+  $("catField").hidden = cal;
+  $("calFields").hidden = !cal;
+  $("calUnknown").hidden = !cal;
+  $("expDelete").hidden = cal ? !editingCalId : !editingExpId;
   $("kindSeg").hidden = !inc;
+  if(cal) renderMealPick();
   document.querySelectorAll("#typeSeg [data-type]").forEach(function(el){
-    el.classList.toggle("on", el.getAttribute("data-type")===formType);
+    var on = el.getAttribute("data-type")===formType;
+    el.classList.toggle("on", on);
+    el.classList.toggle("cal", on && formType==="calorie");
   });
   document.querySelectorAll("#kindSeg [data-kind]").forEach(function(el){
     var on = el.getAttribute("data-kind")===formKind;
@@ -1395,6 +1732,8 @@ document.querySelectorAll("#typeSeg [data-type]").forEach(function(el){
     if(formType==="expense" && state.categories.length===0){
       toast("先建立一個費別，才能記支出"); formType="income";
     }
+    if(formType==="calorie" && !editingCalId && !$("expDate").value)
+      $("expDate").value=todayStr();
     renderFormMode();
   });
 });
@@ -1404,6 +1743,7 @@ document.querySelectorAll("#kindSeg [data-kind]").forEach(function(el){
   });
 });
 function renderExpCatPick(){
+  if(formType==="calorie") return;
   if(formType==="income"){
     $("expCatPick").innerHTML = Object.keys(INCOME_CATS).map(function(k){
       var c=INCOME_CATS[k];
@@ -1424,7 +1764,44 @@ function renderExpCatPick(){
     el.addEventListener("click", function(){ expCatId=el.getAttribute("data-pick-cat"); renderExpCatPick(); });
   });
 }
+["calProtein","calCarbs","calFat"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    var p=Number($("calProtein").value)||0,
+        c=Number($("calCarbs").value)||0,
+        f=Number($("calFat").value)||0;
+    if(p>0 || c>0 || f>0) $("calKcal").value=Math.round(p*4+c*4+f*9);
+  });
+});
+function saveCalorie(unknown){
+  var date=$("expDate").value || todayStr();
+  var name=$("expNote").value.trim();
+  function num(id){ var n=Number($(id).value); return n>0 ? Math.round(n*10)/10 : null; }
+  var protein=num("calProtein"), carbs=num("calCarbs"), fat=num("calFat");
+  var kcal=num("calKcal");
+  if(!unknown){
+    if(kcal==null && (protein||carbs||fat))
+      kcal=Math.round((protein||0)*4+(carbs||0)*4+(fat||0)*9);
+    if(kcal==null && !protein && !carbs && !fat){
+      toast("請填標示上的熱量或三大營養素"); $("calProtein").focus(); return;
+    }
+  }
+  var fields={date:date, meal:formMeal, name:name, unknown:!!unknown,
+    kcal:unknown?null:kcal, protein:unknown?null:protein,
+    carbs:unknown?null:carbs, fat:unknown?null:fat};
+  if(editingCalId){
+    var e=state.calories.find(function(x){return x.id===editingCalId;});
+    if(e) Object.assign(e, fields);
+    toast(unknown ? "已改記為未知，不計入總量" : "這一餐已更新");
+  }else{
+    state.calories.push(Object.assign({id:uid(), createdAt:Date.now()}, fields));
+    toast(unknown ? "已記為未知，不計入總量"
+                  : "已記下 "+mealName(formMeal)+" "+numFmt(kcal||0)+" kcal");
+  }
+  save(); closeSheet("expOverlay"); render();
+}
+$("calUnknown").addEventListener("click", function(){ saveCalorie(true); });
 $("expSave").addEventListener("click", function(){
+  if(formType==="calorie"){ saveCalorie(false); return; }
   var amount=Number($("expAmount").value);
   if(!(amount>0)){ toast("請輸入大於 0 的金額"); $("expAmount").focus(); return; }
   if(formType==="expense" && (!expCatId || !catById(expCatId))){ toast("請選擇費別"); return; }
@@ -1452,6 +1829,14 @@ $("expSave").addEventListener("click", function(){
 });
 $("expCancel").addEventListener("click", function(){ closeSheet("expOverlay"); });
 $("expDelete").addEventListener("click", function(){
+  if(formType==="calorie"){
+    if(!editingCalId) return;
+    askConfirm("刪除這一餐？","刪掉之後無法復原。","刪除", function(){
+      state.calories=state.calories.filter(function(x){return x.id!==editingCalId;});
+      save(); closeSheet("expOverlay"); render(); toast("已刪除");
+    });
+    return;
+  }
   if(!editingExpId) return;
   askConfirm("刪除這筆？","刪掉之後無法復原。","刪除", function(){
     state.expenses=state.expenses.filter(function(x){return x.id!==editingExpId;});
@@ -1558,12 +1943,21 @@ $("setSave").addEventListener("click", function(){
   toast(monthLabelText()+"的預算已儲存");
 });
 $("setCancel").addEventListener("click", function(){ closeSheet("setOverlay"); });
+$("goalSave").addEventListener("click", function(){
+  var g={kcal:Number($("goalKcal").value), protein:Number($("goalProtein").value),
+         carbs:Number($("goalCarbs").value), fat:Number($("goalFat").value)};
+  if(!(g.kcal>0 && g.protein>0 && g.carbs>0 && g.fat>0)){
+    toast("熱量和三大營養素目標都要大於 0"); return;
+  }
+  state.settings.calorieGoals=g;
+  save(); render(); toast("熱量目標已儲存");
+});
 
 /* backup */
 function backupText(){
   return JSON.stringify({app:"記帳本", version:2, exportedAt:new Date().toISOString(),
     settings:state.settings, categories:state.categories, expenses:state.expenses,
-    monthlyBudgets:state.monthlyBudgets}, null, 2);
+    calories:state.calories, monthlyBudgets:state.monthlyBudgets}, null, 2);
 }
 function doExport(){
   var blob=new Blob([backupText()],{type:"application/json"});
@@ -1580,7 +1974,7 @@ function applyImport(text){
   var next=normalize(data);
   if(!next){ toast("讀不到這份備份，格式好像不對"); return; }
   askConfirm("匯入這份備份？",
-    "備份裡有 "+next.categories.length+" 個費別、"+next.expenses.length+" 筆支出。匯入後會取代目前這支手機上的資料，建議先匯出目前資料再匯入。",
+    "備份裡有 "+next.categories.length+" 個費別、"+next.expenses.length+" 筆支出、"+next.calories.length+" 筆熱量紀錄。匯入後會取代目前這支手機上的資料，建議先匯出目前資料再匯入。",
     "取代並匯入", function(){
       state=next;
       detailCatId=null; activeTab="budget";
@@ -1617,7 +2011,7 @@ $("pasteImport").addEventListener("click", function(){
   applyImport(t);
 });
 $("resetBtn").addEventListener("click", function(){
-  askConfirm("清除全部資料？","預算、費別和所有支出都會從這支手機刪除，無法復原。建議先匯出備份。",
+  askConfirm("清除全部資料？","預算、費別、所有支出和熱量紀錄都會從這支手機刪除，無法復原。建議先匯出備份。",
     "全部清除", function(){
       state=blank();
       detailCatId=null; activeTab="budget";
@@ -1751,6 +2145,7 @@ function setStatus(kind, title, sub){
 function escapeHtml(v){ const d=document.createElement("div"); d.textContent=v; return d.innerHTML; }
 function hasData(st){
   return !!st && ((st.expenses && st.expenses.length>0) ||
+    (st.calories && st.calories.length>0) ||
     Object.keys(st.monthlyBudgets||{}).some(k=> (st.monthlyBudgets[k].budget||0)>0) ||
     (st.categories && st.categories.length>0));
 }
